@@ -138,7 +138,21 @@
       model = compute(ctx);
       y.domain([0, model.top * 1.04]);
       const t = animate ? T : 0;
-      const bars = gBars.selectAll('rect').data(model.bins).join('rect')
+      const units = o.units === true || (o.units !== false && model.rows.length <= 1500);      // a dot per option, stacked in its bin (as `valuemap` ends)
+      gBars.selectAll('circle').remove();
+      if (units) {
+        const b0 = model.bins[0], bw = x(b0.x1) - x(b0.x0), perV = mode === 'count' ? 1 : model.rows.length * (b0.x1 - b0.x0);   // options per unit of y
+        let C = 2, topV; do { C++; topV = (yBase - yTop - 6) * C * C / (bw * perV); } while (topV < model.top * 1.04);
+        const f = Math.min(1.3, topV / (model.top * 1.04));          // whole columns only, so let the rows open up a little to use the height
+        y.domain([0, topV / f]);
+        const cell = bw / C, pts = [];
+        model.bins.forEach(b => b.rows.forEach((r, j) => pts.push([x(b.x0) + (j % C + .5) * cell, yBase - (Math.floor(j / C) + .5) * cell * f, r])));
+        model.unitPts = pts; model.unitR = Math.max(.6, cell / 2 - .5);
+        gBars.selectAll('rect').remove();
+        gBars.selectAll('circle').data(pts).join('circle').attr('cx', q => q[0]).attr('cy', q => q[1]).attr('r', Math.max(.6, cell / 2 - .5))
+          .attr('fill', o.light ? css('--chart-bar-light') : '#b5b5b5').attr('stroke', o.light ? css('--chart-frame') : 'none');
+      }
+      const bars = gBars.selectAll('rect').data(units ? [] : model.bins).join('rect')
         .attr('fill', o.light ? css('--chart-bar-light') : css('--chart-bar')).attr('stroke', o.light ? css('--chart-frame') : 'none');
       bars.transition().duration(t).attr('x', b => x(b.x0)).attr('width', b => x(b.x1) - x(b.x0))
         .attr('y', b => y(b.v)).attr('height', b => yBase - y(b.v));
@@ -189,10 +203,7 @@
     function actTip(a) {
       const agent = D.contexts[a.context - 1].agent;
       return `<b>${esc(agent)}: ${esc(a.action)}</b><br><span class="k">disvalue</span> ${(100 - a.value).toFixed(0)}` +
-        (a.md != null ? ` &nbsp; <span class="k">modal distance</span> <b>${fmt2(a.md)}</b>` : '') +
-        (a.hadTo != null ? `<br><span class="k">“had to”</span> ${a.hadTo.toFixed(0)}` : '') +
-        (a.causal != null ? ` &nbsp; <span class="k">caused</span> ${a.causal.toFixed(0)}` : '') +
-        (a.blame != null ? ` &nbsp; <span class="k">blame</span> ${a.blame.toFixed(0)}` : '');
+        (a.md != null ? ` &nbsp; <span class="k">modal distance</span> <b>${fmt2(a.md)}</b>` : '');
     }
 
     function render(animate) {
@@ -234,9 +245,15 @@
       gNote.transition().duration(t).style('opacity', a && shadeOn && noteMode ? 1 : 0);
       // probes: sample options pointed out from the text at the left of the slide
       const probes = state.probes || [];
-      gProbes.selectAll('line').data(probes).join('line')          // p.from / p.y are slide percentages
-        .attr('x1', p => p.from * 12.8 - el.offsetLeft).attr('x2', p => x(p.value))
-        .attr('y1', p => p.y * 7.2 - el.offsetTop).attr('y2', p => p.y * 7.2 - el.offsetTop)
+      // p.from / p.y are slide percentages. With p.text and a dot per option, the leader runs to THAT option's dot
+      const dotOf = p => (p.text && model.unitPts ? model.unitPts.find(q => q[2].text.toLowerCase().includes(p.text.toLowerCase())) : null);
+      const ends = probes.map(p => { const q = dotOf(p), sx = p.from * 12.8 - el.offsetLeft, sy = p.y * 7.2 - el.offsetTop;
+        if (!q) return { p, sx, sy, ex: x(p.value), ey: sy };
+        const L = Math.hypot(q[0] - sx, q[1] - sy), gap = model.unitR + 5; return { p, sx, sy, ex: q[0] - (q[0] - sx) / L * gap, ey: q[1] - (q[1] - sy) / L * gap, q }; });
+      gProbes.selectAll('circle').data(ends.filter(e => e.q)).join('circle').attr('cx', e => e.q[0]).attr('cy', e => e.q[1]).attr('r', model.unitR + 2.2)
+        .attr('fill', e => (e.p.accent ? acc : '#222')).attr('stroke', '#fff').attr('stroke-width', 1);
+      gProbes.selectAll('line').data(ends).join('line').datum(e => Object.assign({}, e.p, e))
+        .attr('x1', p => p.sx).attr('x2', p => p.ex).attr('y1', p => p.sy).attr('y2', p => p.ey)
         .attr('stroke', p => (p.accent ? acc : '#b5b5b5')).attr('stroke-width', 1).attr('marker-end', p => `url(#${uid}${p.accent ? 'a' : 'g'})`);
     }
 
@@ -415,11 +432,11 @@
     panels.append('rect').attr('y', yTop).attr('width', pw).attr('height', yBot - yTop).attr('fill', 'none').attr('stroke', css('--chart-frame'));
     const inner = panels.append('g').attr('class', 'inner').style('opacity', 0);
 
+    // the hover names only what this figure's study measured: spec `tip` (field names), else its own axes
+    const TIPNAME = { modalDistance: 'modal distance', hadTo: '“had to”', cfNecessity: 'counterfactual necessity', necessityStrength: 'necessity strength', causal: 'caused', blame: 'blame', value: 'value' };
+    const tipFields = o.tip || [...new Set([o.x, o.y].filter(Boolean))];
     const tipHtml = a => `<b>${esc(D.contexts[a.context - 1].agent)}</b>: ${esc(a.action)}` +
-      `<br><span class="k">modal distance</span> ${fmt2(a.modalDistance)}` +
-      (a.hadTo != null ? ` &nbsp; <span class="k">“had to”</span> ${a.hadTo.toFixed(0)}` : '') +
-      `<br><span class="k">counterfactual necessity</span> ${a.cfNecessity.toFixed(0)} &nbsp; <span class="k">necessity strength</span> ${a.necessityStrength.toFixed(0)}` +
-      `<br><span class="k">caused</span> ${a.causal.toFixed(0)} &nbsp; <span class="k">blame</span> ${a.blame.toFixed(0)}`;
+      tipFields.filter(f => a[f] != null).map(f => `<br><span class="k">${TIPNAME[f] || f}</span> ${f === 'modalDistance' ? fmt2(a[f]) : (+a[f]).toFixed(0)}`).join('');
     const say = a => api.section.dispatchEvent(new CustomEvent('fig-hover', { detail: a ? { context: a.context, k: a.k } : null }));
 
     inner.each(function (c) {
@@ -719,6 +736,108 @@
   };
 
   /* =====================================================================================
+   * valuemap — one context's generated options, a dot each, placed by disvalue (x) in a row
+   * per KIND of option (the hand-coded category; rows ordered by mean disvalue). Then the rows
+   * fall into one dot histogram over disvalue (same bins as `space`), still in the kinds'
+   * colours, and last the colour goes: what is left is the distribution `space` draws.
+   * spec:  context, titles [rows, stacked, grey]
+   * state: collapse (dots stacked by value alone), grey (drop the kinds), curve (the density over them)
+   * ===================================================================================== */
+  Deck.chart('valuemap', (el, o, api) => {
+    const D = window.TALK_DATA, p = D.possibilities[String(o.context)], { svg, W, H } = makeSvg(el);
+    const PAL = ['#3969ac', '#11a579', '#7f3c8d', '#f2b701', '#e73f74', '#80ba5a', '#e68310', '#008695', '#cf1c90', '#f97b72',
+                 '#4b4b8f', '#855c75', '#d9af6b', '#526a83', '#625377', '#68855c', '#9c9c5e', '#a06177', '#8c785d', '#a5aa99'];
+    const rows = p.value.map((v, i) => ({ d: 100 - v, text: p.text[i], group: p.group[i] }));
+    const groups = d3.rollups(rows, v => ({ n: v.length, mean: d3.mean(v, r => r.d) }), r => r.group).sort((a, b) => a[1].mean - b[1].mean);
+    const rank = new Map(groups.map((g, i) => [g[0], i])), col = g => PAL[rank.get(g) % PAL.length];
+    const m = { l: 300, r: 28, t: 66, b: 58 }, x = d3.scaleLinear([-5, 105], [m.l, W - m.r]);
+    const rowH = (H - m.t - m.b) / groups.length, yRow = g => m.t + (rank.get(g) + .5) * rowH, base = H - m.b, R = 3.3;
+    // rows: a small beeswarm in each row
+    groups.forEach(([g]) => {
+      const placed = [], lim = rowH / 2 - R - .5;
+      rows.filter(r => r.group === g).sort((a, b) => a.d - b.d).forEach(r => {
+        const cx = x(r.d); let dy = 0;
+        for (let k = 0; k < 40; k++) { dy = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (R * 1.15); if (Math.abs(dy) > lim) { dy = (Math.random() - .5) * 2 * lim; break; }
+          if (!placed.some(q => Math.hypot(q[0] - cx, q[1] - dy) < 2 * R + .4)) break; }
+        placed.push([cx, dy]); r.rx = cx; r.ry = yRow(g) + dy;
+      });
+    });
+    // stacked: the bins `space` uses, a dot per option, kinds in order from the bottom
+    const nb = 20, vals = rows.map(r => r.d), lo = d3.min(vals), hi = d3.max(vals), w = (hi - lo) / (nb - 1), bw = x(w) - x(0);
+    const bins = d3.range(nb).map(() => []);
+    rows.forEach(r => bins[Math.min(nb - 1, Math.max(0, Math.floor((r.d - lo + w / 2) / w)))].push(r));
+    let C = 3; while (Math.ceil(d3.max(bins, b => b.length) / C) * (bw / C) > H - m.t - m.b - 10) C++;
+    const cell = bw / C;
+    bins.forEach((b, i) => b.sort((a, c) => rank.get(a.group) - rank.get(c.group) || a.d - c.d).forEach((r, j) => {
+      r.hx = x(lo - w / 2 + i * w) + (j % C + .5) * cell; r.hy = base - (Math.floor(j / C) + .5) * cell; }));
+    const guides = svg.append('g').selectAll('line').data(groups).join('line').attr('x1', m.l).attr('x2', W - m.r)
+      .attr('y1', g => yRow(g[0])).attr('y2', g => yRow(g[0])).attr('stroke', '#e9e9e9');
+    const labels = svg.append('g').selectAll('text').data(groups).join('text').attr('x', m.l - 16).attr('y', g => yRow(g[0])).attr('dy', '.34em')
+      .attr('text-anchor', 'end').attr('font-size', Math.min(19, rowH * .62)).attr('font-weight', 600).style('fill', g => col(g[0])).text(g => clip(g[0], 30));
+    const ax = svg.append('g').attr('transform', `translate(0,${base + 4})`).call(d3.axisBottom(x).tickValues([0, 25, 50, 75, 100]).tickSize(5)); axisText(ax, 15); ax.select('.domain').remove();
+    svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 10).attr('text-anchor', 'middle').attr('font-size', 17).attr('fill', css('--chart-text')).text('Disvalue Score');
+    const title = svg.append('text').attr('x', m.l).attr('y', 36).attr('font-size', 30).attr('font-weight', 700);
+    const titles = o.titles || ['Each kind of option has its own place in value', 'Stack the same options by value alone…', '…and let go of what kind each one is', 'What is left: a distribution over value'];
+    const dots = svg.append('g').selectAll('circle').data(rows).join('circle').attr('r', R).attr('cx', r => r.rx).attr('cy', r => r.ry).attr('fill', r => col(r.group)).attr('fill-opacity', .85)
+      .on('mousemove', (e, r) => api.tip.show(e, `<b>${esc(r.text)}</b><br><span class="k">${esc(r.group)}</span>`)).on('mouseleave', api.tip.hide);
+    // the density over disvalue, on the dots' own scale (a dot is cell/C high)
+    const yD = v => base - v * rows.length * w * cell / C, kd = kde(vals, lo, hi);
+    const gFill = svg.append('path').attr('fill', css('--chart-bar')).style('opacity', 0).style('pointer-events', 'none')
+      .attr('d', d3.area().x(q => x(q[0])).y0(base).y1(q => yD(q[1])).curve(d3.curveBasis)(kd));
+    const gCurve = svg.append('path').attr('fill', 'none').attr('stroke', css('--chart-line')).attr('stroke-width', 2.4).style('opacity', 0).style('pointer-events', 'none')
+      .attr('d', d3.line().x(q => x(q[0])).y(q => yD(q[1])).curve(d3.curveBasis)(kd));
+    return { update(s, info) {
+      const ms = info.first ? 0 : 1100, hist = !!s.collapse, grey = !!s.grey, curve = !!s.curve;
+      title.text(titles[curve ? 3 : grey ? 2 : hist ? 1 : 0]);
+      gCurve.interrupt().transition().duration(info.first ? 0 : 500).style('opacity', curve ? 1 : 0);
+      gFill.interrupt().transition().duration(info.first ? 0 : 500).style('opacity', curve ? .55 : 0);
+      dots.interrupt().transition().duration(ms).delay((r, i) => info.first ? 0 : rank.get(r.group) * 25)
+        .attr('cx', r => hist ? r.hx : r.rx).attr('cy', r => hist ? r.hy : r.ry).attr('r', hist ? cell / 2 - .5 : R).attr('fill', r => grey ? '#b5b5b5' : col(r.group)).attr('fill-opacity', hist ? 1 : .85);
+      guides.interrupt().transition().duration(ms / 2).style('opacity', hist ? 0 : 1);
+      labels.interrupt().transition().duration(ms / 2).style('opacity', grey ? 0 : 1);
+    } };
+  });
+
+  /* =====================================================================================
+   * futures — a closing slide drawn as a possibility space: a field of grey dots, and one
+   * cluster per ongoing project. Each click "samples" the next one: its dots take colour, a
+   * numbered step joins it to the last (as a participant's path does), and its name appears.
+   * spec:  items [{ title, sub: [lines], x, y }] (x, y in slide px within the figure), seed
+   * state: show (how many are sampled)
+   * ===================================================================================== */
+  Deck.chart('futures', (el, o, api) => {
+    const { svg, W, H } = makeSvg(el), items = o.items, r = jitter(o.seed || 11);
+    const PAL = ['#3969ac', '#11a579', '#7f3c8d', '#c9a000', '#e68310', '#e73f74', '#008695'];
+    const norm = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+    const dots = [];
+    for (let i = 0; i < 260; i++) dots.push({ x: 30 + r() * (W - 60), y: 125 + r() * (H - 150), k: -1 });      // the rest of the space
+    items.forEach((it, k) => { for (let i = 0; i < 46; i++) dots.push({ x: it.x + norm() * 40, y: it.y + norm() * 30, k, d: i }); });
+    const gBg = svg.append('g'), gPath = svg.append('g'), gLab = svg.append('g');
+    const c = gBg.selectAll('circle').data(dots).join('circle').attr('cx', d => d.x).attr('cy', d => d.y).attr('r', d => (d.k < 0 ? 3 : 4)).attr('fill', '#dcdcdc');
+    const segs = gPath.selectAll('path').data(items.slice(1)).join('path').attr('fill', 'none').attr('stroke', '#222').attr('stroke-width', 1.6).attr('stroke-dasharray', '5 5')
+      .attr('d', (it, i) => { const a = items[i], mx = (a.x + it.x) / 2, my = (a.y + it.y) / 2 - 26; return `M${a.x},${a.y} Q${mx},${my} ${it.x},${it.y}`; }).style('opacity', 0);
+    const marks = gPath.selectAll('g').data(items).join('g').attr('transform', it => `translate(${it.x},${it.y})`).style('opacity', 0);
+    marks.append('circle').attr('r', 15).attr('fill', (it, k) => PAL[k % PAL.length]).attr('stroke', '#fff').attr('stroke-width', 2.5);
+    marks.append('text').attr('text-anchor', 'middle').attr('dy', '.36em').attr('font-size', 17).attr('font-weight', 700).style('fill', '#fff').text((it, k) => k + 1);
+    const labs = gLab.selectAll('g').data(items).join('g').attr('transform', it => `translate(${it.x},${it.y + 78})`).style('opacity', 0);
+    labs.each(function (it, k) {
+      const g = d3.select(this), lines = [it.title].concat(it.sub || []);
+      const t = g.append('text').attr('text-anchor', 'middle');
+      lines.forEach((ln, j) => t.append('tspan').attr('x', 0).attr('dy', j ? (j === 1 ? 24 : 20) : 0).attr('font-size', j ? (o.subSize || 15.5) : (o.titleSize || 20)).attr('font-weight', j ? 400 : 700)
+        .style('fill', j ? '#444' : PAL[k % PAL.length]).text(ln));
+      const b = t.node().getBBox();
+      g.insert('rect', 'text').attr('x', b.x - 10).attr('y', b.y - 5).attr('width', b.width + 20).attr('height', b.height + 10).attr('rx', 6).attr('fill', '#fff').attr('fill-opacity', .88);
+    });
+    return { update(s, info) {
+      const n = s.show || 0, ms = info.first ? 0 : 1;
+      c.interrupt().transition().duration(350 * ms).delay(d => (d.k === n - 1 ? d.d * 14 * ms : 0)).attr('fill', d => (d.k >= 0 && d.k < n ? PAL[d.k % PAL.length] : '#dcdcdc')).attr('fill-opacity', d => (d.k >= 0 && d.k < n ? .8 : 1));
+      segs.interrupt().transition().duration(400 * ms).style('opacity', (it, i) => (i + 1 < n ? .7 : 0));
+      marks.interrupt().transition().duration(400 * ms).delay((it, k) => (k === n - 1 ? 300 * ms : 0)).style('opacity', (it, k) => (k < n ? 1 : 0));
+      labs.interrupt().transition().duration(400 * ms).delay((it, k) => (k === n - 1 ? 500 * ms : 0)).style('opacity', (it, k) => (k < n ? 1 : 0));
+    } };
+  });
+
+  /* =====================================================================================
    * walks — random walkers foraging through one scenario's option space, a panel per kind
    * of walk. The walker moves through the 2-D embedding; an option it lands next to is
    * "found" and takes its cluster's colour. A walker that would leave the space bounces.
@@ -802,7 +921,8 @@
       const fresh = panels.filter(P => shown.has(P.kind) && !before.has(P.kind));
       const printing = /print-pdf/.test(location.search);
       if (fresh.length) run(fresh, !printing);
-    } };
+    },
+    enter() { if (!/print-pdf/.test(location.search)) run(panels.filter(P => shown.has(P.kind)), true); } };   // coming back to the slide walks the shown panels again
   });
 
   /* =====================================================================================
@@ -967,9 +1087,9 @@
     }
     const CFG = { displayModeBar: false, responsive: false, scrollZoom: true };
     // the latest path written out, top left: its options appear one by one as the path is drawn
-    const listEl = d3.select(el).append('div').attr('class', 'path-list'); let lastOn = null, listKey = null;
+    const listEl = d3.select(el).append('div').attr('class', 'path-list'); let lastOn = null, listKey = null, listOff = false;
     function paintList() {
-      const k = o.pathList === false || lastOn == null || !on.has(lastOn) ? null : lastOn;
+      const k = o.pathList === false || listOff || lastOn == null || !on.has(lastOn) ? null : lastOn;
       if (k == null) { listEl.style('display', 'none'); listKey = null; return; }
       const all = pathOf(k), n = shownSteps[k] ?? all.length, col = PATH[k % PATH.length], key = sc + '|' + mi + '|' + feat[k];
       if (key !== listKey) {
@@ -1009,11 +1129,12 @@
       const e = host._fullLayout && host._fullLayout.scene && host._fullLayout.scene.camera.eye;
       if (e) { th = Math.atan2(e.y, e.x); rad = Math.hypot(e.x, e.y); ez = e.z; layout.scene.camera.eye = { x: e.x, y: e.y, z: e.z }; }
       setTimeout(startTurn, 1200); });
-    let chips, legend, spinBtn;
+    let chips, legend, spinBtn, listBtn;
     function paintFurniture() {
       if (chips) chips.classed('off', k => !on.has(k));
       if (legend) legend.style('opacity', state.clusters ? 1 : 0).selectAll('li').style('opacity', (c, i) => (focus != null && focus !== i ? .35 : 1));
       if (spinBtn) spinBtn.classed('on', spin);
+      if (listBtn) listBtn.classed('on', !listOff);
     }
     function furniture() {
       const textEl = sec.querySelector('[data-scenario-text]'); if (textEl) textEl.textContent = D.contexts[+sc - 1].text;
@@ -1035,6 +1156,8 @@
           .on('click', e => { [...on].forEach(play); draw(); e.currentTarget.blur(); });
         c.append('button').attr('type', 'button').attr('title', `Five others (of ${model.paths.length})`).text('others')
           .on('click', e => { shuffle = (shuffle || 0) + 1; Object.values(timers).forEach(clearInterval); shownSteps = {}; feat = pick(shuffle * 31 + +sc); [...on].forEach(play); furniture(); paintFurniture(); draw(); e.currentTarget.blur(); });
+        if (o.pathList !== false) listBtn = c.append('button').attr('type', 'button').attr('title', 'Show or hide the written list of the latest path').text('list')
+          .on('click', e => { listOff = !listOff; paintFurniture(); paintList(); e.currentTarget.blur(); });
         spinBtn = c.append('button').attr('type', 'button').attr('title', 'Turn the space slowly').text('rotate')
           .on('click', e => { spin = !spin; paintFurniture(); startTurn(); e.currentTarget.blur(); });
       }

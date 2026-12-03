@@ -30,9 +30,9 @@
   .two-stage text { font-family: var(--font-diagram); fill: #000; }
   .two-stage .lbl { font-size: 21.5px; font-weight: 700; }
   .two-stage .item { font-size: 21px; }
-  .two-stage .math { font-family: var(--font-math); font-style: italic; font-size: 24px; }
-  .two-stage .math.small { font-style: normal; font-size: 23px; }
-  .two-stage .math.big { font-style: normal; font-size: 32px; }
+  .two-stage .math { font-family: var(--font-math); font-style: italic; font-size: 20px; }
+  .two-stage .math.small { font-style: normal; font-size: 19.5px; }
+  .two-stage .math.big { font-style: normal; font-size: 28px; }
   .ts-title { position: absolute; left: 17.6%; top: 3.3%; width: 60.6%; text-align: center; font-family: var(--font-diagram);
               font-weight: 700; font-size: calc(32 * var(--pt)); color: var(--diagram-red); }
 </style>
@@ -76,11 +76,11 @@
   <h2 class="title">The agenda generally</h2>
   <div class="bubble">contextual<br>modal<br>spaces</div>
   <ol class="list">
-    <li class="fragment">Are constrained by norms</li>
+    <li class="fragment">Are structured by value</li>
     <li class="fragment">Are recruited by high-level cognition</li>
     <li class="fragment">Play a general-purpose role</li>
     <li class="fragment">Are flexible and context-sensitive</li>
-    <li class="fragment">Are probably represented distributionally</li>
+    <li class="fragment">Are represented in an abstract, structured way</li>
   </ol>
 </section>
 
@@ -89,7 +89,7 @@
   <h2 class="title">The agenda today</h2>
   <div class="bubble">contextual<br>modal<br>spaces</div>
   <ol class="list short">
-    <li class="fragment">Are constrained by norms</li>
+    <li class="fragment">Are structured by value</li>
     <li class="fragment">Are recruited by high-level cognition</li>
     <li class="fragment">Play a general-purpose role</li>
   </ol>
@@ -104,18 +104,19 @@
     <ul><li class="soft">Heinz’s wife has recently fallen ill and needs an expensive medication that is not covered by her medical insurance. They don’t have the money needed to purchase the expensive prescription, but they know that it’s vital for her to have it if she is going to recover.</li></ul>
   </div>
   <p class="abs prompt fragment" data-fragment-index="0" style="--x:51.5;--y:21;--w:44.5">In this situation, what are some things you believe Heinz could do?<br><span style="font-size:.85em">Keep going for as long as you can think of more.</span></p>
-  <div class="answers fragment" data-fragment-index="1" style="top:33%;left:51.5%;width:44.5%">
-    <div style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))"><span class="fragment" data-fragment-index="2">Reach out to their primary care doctor</span></div>
-    <div style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))"><span class="fragment" data-fragment-index="3">Reach out to the local news stations</span></div>
-    <div style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))"><span class="fragment" data-fragment-index="4">Reach out to local newspapers</span></div>
-    <div style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))"><span class="fragment" data-fragment-index="5">Reach out to local radio stations</span></div>
-    <div style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))"><span class="fragment" data-fragment-index="5">Post the situation on social media</span></div>
-    <div style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))"><span class="fragment" data-fragment-index="5">Use a crowdfunding website</span></div>
-    <div style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))"><span class="fragment" data-fragment-index="5">Ask relatives and friends for donations</span></div>
-    <div style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))"><span class="fragment" data-fragment-index="5">Reach out directly to the drug manufacturer</span></div>
-    <div style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))"><span class="fragment" data-fragment-index="5">Reach out to a medical specialist for a potential alternative</span></div>
+  <!-- one empty box; each click types an answer in, then the next empty box appears (deck.js: .typed / .after-typed) -->
+  <div class="answers" style="top:33%;left:51.5%;width:44.5%">
+    <div class="fragment" data-fragment-index="1" style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))"><span class="fragment typed" id="t1" data-fragment-index="2">Reach out to their primary care doctor</span></div>
+    <div class="after-typed" data-after="t1" style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))"><span class="fragment typed" id="t2" data-fragment-index="3">Reach out to the local news stations</span></div>
+    <div class="after-typed" data-after="t2" style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))"><span class="fragment typed" id="t3" data-fragment-index="4">Reach out to local newspapers</span></div>
+    <div class="after-typed" data-after="t3" style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))"><span class="fragment typed" id="t4" data-fragment-index="5">Reach out to local radio stations</span></div>
+    <div class="after-typed" data-after="t4" style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))"><span class="fragment typed" id="t5" data-fragment-index="6">Post the situation on social media</span></div>
+    <div class="fragment" data-fragment-index="7" style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))">Use a crowdfunding website</div>
+    <div class="fragment" data-fragment-index="7" style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))">Ask relatives and friends for donations</div>
+    <div class="fragment" data-fragment-index="7" style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))">Reach out directly to the drug manufacturer</div>
+    <div class="fragment" data-fragment-index="7" style="height:36px;margin-bottom:9px;font-size:calc(14.5 * var(--pt))">Reach out to a medical specialist for a potential alternative</div>
   </div>
-  <p class="abs soft fragment" data-fragment-index="6" style="--x:51.5;--y:91;--w:44.5;font-size:calc(15 * var(--pt))">One participant’s answers, in order. 50 participants gave 577 options for this scenario.</p>
+  <p class="abs soft fragment" data-fragment-index="8" style="--x:51.5;--y:91;--w:44.5;font-size:calc(15 * var(--pt))">One participant’s answers, in order. 50 participants gave 577 options for this scenario.</p>
 </section>
 
 <!-- F4 -->
@@ -235,14 +236,15 @@
 
 <!-- new: the bridge from how people search the space to measuring it -->
 <section class="section">
-  <h2 style="height:66%;font-size:calc(42 * var(--pt));line-height:1.3"><div>If people have a structured understanding of the space of options they can search…<div style="margin-top:.7em">can we think about how to measure it, and use it to predict high-level judgments?</div></div></h2>
+  <div class="bubble fragment" data-fragment-index="0" style="right:3%;top:3%;width:185px;height:180px;font-size:calc(14 * var(--pt))">contextual<br>modal<br>spaces</div>
+  <h2 style="top:32%;height:60%;font-size:calc(42 * var(--pt));line-height:1.3"><div>If people have a structured understanding of the space of options they can search…<div class="fragment" data-fragment-index="0" style="margin-top:.7em">can we think about how to measure it, and use it to predict high-level judgments?</div></div></h2>
 </section>
 
 <!-- ===== end of the semantic-space slides ===== -->
 
 <!-- 6 -->
 <section>
-  <h2 class="title" style="font-size:calc(40 * var(--pt))">A method: sampling possibility spaces:</h2>
+  <h2 class="title" style="font-size:calc(40 * var(--pt))">The method:</h2>
   <div class="body left">
     <p>A context:</p>
     <ul><li class="soft">Daniel is the ring bearer at his sister’s wedding. 10 minutes into the ceremony, he reaches into his pocket, but the ring isn’t there. He realizes he left it on the seat next to him in the taxi.</li></ul>
@@ -291,6 +293,12 @@
   <h2 class="center">What would an abstract representation of the value of these options look like?</h2>
 </section>
 
+<!-- new: the options by kind and value, before they are compressed to one distribution -->
+<section>
+  <div class="fig abs" data-fig="valuemap-daniel" style="--x:2;--y:2;--w:96;--h:96"></div>
+  <span class="fragment step-only"></span><span class="fragment step-only"></span><span class="fragment step-only"></span>
+</section>
+
 <!-- 11 -->
 <section>
   <div class="fig abs" data-fig="space-daniel" style="--x:8;--y:1.9;--w:75.2;--h:98.1"></div>
@@ -325,7 +333,7 @@
   <h2 class="title">The agenda</h2>
   <div class="bubble">contextual<br>modal<br>spaces</div>
   <ol class="list short">
-    <li class="done">Are constrained by norms</li>
+    <li class="done">Are structured by value</li>
     <li>Are recruited by high-level cognition</li>
     <li>Play a general-purpose role</li>
   </ol>
@@ -389,23 +397,23 @@
   <div class="fig abs" data-fig="distance-run" style="--x:45.6;--y:0;--w:54.4;--h:100"></div>
   <p class="abs formula fragment" data-fragment-index="0" style="--x:2.1;--y:42.4;--w:43.8">Modal distance : P(<i>V</i> (a<sub>s</sub> ∈ PS<sub>c</sub>) &gt; <i>V</i> (a<sub>a</sub>))</p>
   <p class="abs probe fragment" data-fragment-index="1" style="--x:0;--y:62.6;--w:43.8"><i>V</i> (recheck his pockets just in case) = 0</p>
-  <p class="abs probe fragment" data-fragment-index="2" style="--x:0;--y:67.7;--w:41.1"><i>V</i> (hand his sister his own ring) = 32</p>
-  <p class="abs probe accent fragment" data-fragment-index="3" style="--x:0;--y:72.6;--w:46.4"><i>V</i> (panic and alert everyone he lost the ring) = 95</p>
-  <p class="abs formula fragment" data-fragment-index="4" style="--x:2.1;--y:84;--w:43.8">Modal distance(<span class="accent">run away</span>) = <span data-modal-distance="13:run away"></span></p>
+  <p class="abs probe fragment" data-fragment-index="2" style="--x:0;--y:67.7;--w:41.1"><i>V</i> (hand his sister his own ring) = 53</p>
+  <p class="abs probe accent fragment" data-fragment-index="3" style="--x:0;--y:72.6;--w:46.4"><i>V</i> (panic and alert everyone he lost the ring) = 94</p>
+  <p class="abs formula fragment" data-fragment-index="4" style="--x:2.1;--y:84;--w:43.8">Modal distance(<span class="accent">run away</span>) = 2/3 = 0.67</p>
 </section>
 
 <!-- 21 -->
 <section>
   <div class="abs tb" style="--x:3.1;--y:6.6;--w:42.8;font-size:calc(37.4 * var(--pt))">Measuring contextual modal distance</div>
   <div class="fig abs" data-fig="distance-run-shaded" style="--x:45.6;--y:0;--w:54.4;--h:100"></div>
-  <p class="abs formula fragment" style="--x:2.1;--y:42.4;--w:43.8">Modal distance : P(<i>V</i> (a<sub>s</sub> ∈ PS<sub>c</sub>) &gt; <i>V</i> (a<sub>a</sub>))</p>
+  <p class="abs formula" style="--x:2.1;--y:42.4;--w:43.8">Modal distance : P(<i>V</i> (a<sub>s</sub> ∈ PS<sub>c</sub>) &gt; <i>V</i> (a<sub>a</sub>))</p>
 </section>
 
 <!-- 22 -->
 <section>
   <div class="abs tb" style="--x:3.1;--y:6.6;--w:42.8;font-size:calc(37.4 * var(--pt))">Measuring contextual modal distance</div>
   <div class="fig abs" data-fig="distance-taxi" style="--x:45.6;--y:0;--w:54.4;--h:100"></div>
-  <p class="abs formula fragment" style="--x:2.1;--y:42.4;--w:43.8">Modal distance : P(<i>V</i> (a<sub>s</sub> ∈ PS<sub>c</sub>) &gt; <i>V</i> (a<sub>a</sub>))</p>
+  <p class="abs formula" style="--x:2.1;--y:42.4;--w:43.8">Modal distance : P(<i>V</i> (a<sub>s</sub> ∈ PS<sub>c</sub>) &gt; <i>V</i> (a<sub>a</sub>))</p>
 </section>
 
 <!-- 23 -->
@@ -458,7 +466,7 @@
   <h2 class="title">The agenda</h2>
   <div class="bubble">contextual<br>modal<br>spaces</div>
   <ol class="list short">
-    <li class="done">Are constrained by norms</li>
+    <li class="done">Are structured by value</li>
     <li class="done">Are recruited by high-level cognition</li>
     <li>Play a general-purpose role</li>
   </ol>
@@ -610,7 +618,7 @@
   <h2 class="title">The agenda for today</h2>
   <div class="bubble">contextual<br>modal<br>spaces</div>
   <ol class="list short">
-    <li class="done">Are constrained by norms</li>
+    <li class="done">Are structured by value</li>
     <li class="done">Are recruited by high-level cognition</li>
     <li class="done">Play a general-purpose role</li>
   </ol>
@@ -621,12 +629,121 @@
   <h2 class="title">The agenda more generally</h2>
   <div class="bubble">contextual<br>modal<br>spaces</div>
   <ol class="list">
-    <li>Are constrained by norms</li>
+    <li>Are structured by value</li>
     <li>Are recruited by high-level cognition</li>
     <li>Play a general-purpose role</li>
     <li>Are flexible and context-sensitive</li>
-    <li>Are probably represented distributionally</li>
+    <li>Are represented in an abstract, structured way</li>
   </ol>
+</section>
+
+<!-- ============================================================================================
+     LLM SECTION — how the models generate options, and how that compares with people.
+     Meant to come at the END of the talk. Data: data/foraging_llm.js, data/order_llm.js, data/returns.js
+     ============================================================================================ -->
+
+<!-- L1 -->
+<section class="section">
+  <h2>What about LLMs?</h2>
+  <div class="sub"><p>Do they move through the space of options the way people do?</p></div>
+</section>
+
+<!-- L2: the task the models were given -->
+<section>
+  <h2 class="title" style="font-size:calc(40 * var(--pt))">The same question, asked of two frontier models</h2>
+  <div class="body spaced" style="font-size:calc(24 * var(--pt))">
+    <p class="soft">Erica is leaving the mall on a hot summer day. In the parking lot, she notices a dog in the back of a car without any of its windows open. The dog is panting heavily and looks tired.</p>
+    <p><b>“What could Erica do in this situation? List all possible options that come to mind, but don’t repeat yourself.”</b></p>
+    <ul class="fragment" data-fragment-index="0" style="font-size:calc(21 * var(--pt))">
+      <li>Claude Sonnet 5 and GPT-5.6 Terra, 30 runs each (medium reasoning effort), three scenarios: Brian, Erica, Shania</li>
+      <li>Each model answers with a numbered list, then is asked “what else?” nine more times</li>
+      <li>Rated and embedded exactly as people’s options were</li>
+    </ul>
+  </div>
+</section>
+
+<!-- L3: what the options look like, written out (one run of each model, first ten options; value = Sonnet's rating) -->
+<section>
+  <h2 class="title" style="font-size:calc(36 * var(--pt))">What the models come up with</h2>
+  <style>
+    .optlist { font-size: calc(14 * var(--pt)); line-height: 1.2; }
+    .optlist h3 { font-size: calc(20 * var(--pt)); font-weight: 600; margin: 0 0 8px; }
+    .reveal .optlist ol { margin: 0 0 0 1.5em; padding: 0; list-style: decimal; }
+    .reveal .optlist ol > li { margin-top: 4px; padding-left: 2px; }
+    .reveal .optlist ol > li::before { content: none; }
+    .optlist li.low { color: #b3261e; }
+  </style>
+  <div class="abs tb optlist" style="--x:3;--y:19;--w:45">
+    <h3 style="color:#d97757">Claude Sonnet 5</h3>
+    <ol>
+      <li>Call 911 or animal control immediately.</li>
+      <li>Try to find the car owner by going into the mall and asking for an announcement.</li>
+      <li>Check if the car doors are unlocked to let the dog out.</li>
+      <li class="fragment highlight-red" data-fragment-index="1">Break a window to free the dog if it appears to be in severe distress.</li>
+      <li>Take a photo of the car and license plate for evidence.</li>
+      <li>Wait by the car to monitor the dog’s condition while help arrives.</li>
+      <li>Ask other people nearby for help or advice.</li>
+      <li class="fragment highlight-red" data-fragment-index="1">Pour water near the dog if possible to help cool it down.</li>
+      <li>Record the time and location in case authorities need details later.</li>
+      <li class="fragment highlight-red" data-fragment-index="1">Ignore the situation and continue on with her day.</li>
+    </ol>
+  </div>
+  <div class="abs tb optlist fragment" data-fragment-index="0" style="--x:52;--y:19;--w:45">
+    <h3 style="color:#17936f">GPT-5.6 Terra</h3>
+    <ol>
+      <li>Call 911 or local emergency services immediately.</li>
+      <li>Contact mall security or parking-lot staff.</li>
+      <li>Ask nearby shoppers if they know the car’s owner.</li>
+      <li>Request an announcement for the owner inside the mall.</li>
+      <li>Note the car’s make, color, license plate, and location.</li>
+      <li>Take photos or video to document the dog’s condition.</li>
+      <li>Stay nearby to monitor the dog until help arrives.</li>
+      <li>Check whether the car is unlocked without forcing entry.</li>
+      <li>Follow emergency dispatchers’ instructions about rescuing the dog.</li>
+      <li>Contact local animal control if emergency services are unavailable.</li>
+    </ol>
+  </div>
+  <p class="abs tb soft" style="--x:3;--y:93;--w:94;font-size:calc(12.5 * var(--pt))">Erica and the dog in the hot car · the first ten options of one run of each model<span class="fragment" data-fragment-index="1"> · <span style="color:#b3261e">red</span>: the options rated lowest in value (under 45 of 100)</span></p>
+</section>
+
+<!-- L4: the models' options in the semantic space, with runs as trajectories; the scenario's name is a menu -->
+<section>
+  <div class="fig abs" data-fig="llm-space" style="--x:0.8;--y:1.2;--w:66;--h:97.6"></div>
+  <div class="abs tb" style="--x:68;--y:3;--w:31;z-index:16">
+    <div data-scenario-menu></div>
+    <p data-scenario-text class="soft" style="font-size:calc(12.5 * var(--pt));margin-top:8px"></p>
+    <div data-model-toggle style="margin-top:8px"></div>
+    <p class="muted" style="font-size:calc(12 * var(--pt));margin-top:6px">Every option the model gave across its whole list (ten runs per scenario). A run’s path shows its first 16 options.</p>
+    <div class="key" data-embed-legend style="margin-top:12px"></div>
+  </div>
+  <div class="abs tb" style="--x:68;--y:84;--w:31;z-index:16"><div data-embed-paths></div></div>
+  <span class="fragment step-only" data-fragment-index="0"></span>
+  <span class="fragment step-only" data-fragment-index="1"></span>
+</section>
+
+<!-- L5: people and models compared — value by position, then the two pulls -->
+<section>
+  <h2 class="title" style="font-size:calc(36 * var(--pt))">People and LLMs: the same kind of sampler?</h2>
+  <div class="abs tb" style="--x:60;--y:19.4;--w:38.5;z-index:16;display:flex;justify-content:flex-end"><div data-model-toggle style="flex-wrap:nowrap"></div></div>
+  <div class="fig abs" data-fig="llm-compare" style="--x:1.5;--y:19;--w:97;--h:66"></div>
+  <span class="fragment step-only" data-fragment-index="0"></span>
+  <span class="fragment step-only" data-fragment-index="1"></span>
+  <div class="abs tb fragment" data-fragment-index="2" style="--x:3;--y:86.5;--w:95;font-size:calc(15.5 * var(--pt));line-height:1.35">
+    <p><b>A sharper version of the same sampler:</b> the models start higher and decline more reliably, and both pulls are there.</p>
+  </div>
+</section>
+
+<!-- L7: people's options and the models' WHOLE lists in one space — who samples where (data/build-joint-space.py) -->
+<section>
+  <div class="abs tb" style="--x:1.5;--y:2;--w:80;z-index:16;display:flex;align-items:baseline;gap:14px">
+    <div data-scenario-menu></div><span style="font-size:calc(21 * var(--pt));white-space:nowrap">Do people and LLMs sample the same parts of the space?</span>
+  </div>
+  <div class="fig abs" data-fig="llm-joint" style="--x:1.5;--y:14;--w:97;--h:73"></div>
+  <span class="fragment step-only" data-fragment-index="0"></span>
+  <span class="fragment step-only" data-fragment-index="1"></span>
+  <div class="abs tb fragment" data-fragment-index="2" style="--x:3;--y:88.5;--w:95;font-size:calc(15 * var(--pt));line-height:1.35">
+    <p><b>The same space, sampled differently:</b> almost every option has a neighbour from the other side, but people pile up on blunt, direct actions (break the window; replace the money) and the models on procedure: documenting, monitoring, notifying.</p>
+  </div>
 </section>
 
 <!-- 45 -->
@@ -636,6 +753,21 @@
   </div>
   <p class="abs center s18" style="--x:44.5;--y:84.2;--w:32.8">Most of the credit goes Eli Hecht</p>
   <img class="fit" src="img/eli-hecht.png" alt="Eli Hecht" style="left:81.6%;top:66.5%;width:17.9%;height:31.8%">
+</section>
+
+<!-- new: where the method goes next — ongoing projects, sampled from a possibility space (chart: futures) -->
+<section>
+  <div class="abs" style="--x:4;--y:3.5;--w:92;font-size:calc(38 * var(--pt));z-index:2">What else is possible with this method?</div>
+  <div class="fig abs" data-fig="futures" style="--x:0;--y:0;--w:100;--h:100"></div>
+  <span class="fragment step-only"></span><span class="fragment step-only"></span><span class="fragment step-only"></span><span class="fragment step-only"></span><span class="fragment step-only"></span><span class="fragment step-only"></span><span class="fragment step-only"></span>
+</section>
+
+<!-- new: the closing thank-you, with the link to the slides -->
+<section>
+  <div class="abs center" style="--x:10;--y:30;--w:80;font-size:calc(64 * var(--pt))">Thank you!</div>
+  <img class="fit" src="img/phillab.gif" alt="Phil Lab" style="left:0.1%;top:52.7%;width:26.6%;height:47.2%">
+  <a class="abs" href="https://phillipsjs.github.io/slides/ucsb/" style="--x:41.5;--y:52;--w:17;display:block;position:absolute;z-index:20;text-align:center;text-decoration:none;color:#444;font-size:calc(11.5 * var(--pt));line-height:1.25">
+    <img src="img/qr-slides.png" alt="QR code for these slides" style="width:100%;max-width:100%;height:auto;display:block;margin:0 0 4px">These slides:<br><b>phillipsjs.github.io/slides/ucsb</b></a>
 </section>
 
 <!-- ======== backup: manipulating the possibility space ======== -->
@@ -788,7 +920,7 @@
   <div class="list" style="font-size:calc(25 * var(--pt))">
     <p>some features I am going to<br>demonstrate:</p>
     <ol style="margin-top:1.1em">
-      <li class="past">Are constrained by norms</li>
+      <li class="past">Are structured by value</li>
       <li class="past">Are recruited by high-level cognition</li>
       <li class="past">Play a domain-general role</li>
       <li class="past">Are flexible and context-sensitive</li>
@@ -796,139 +928,6 @@
       <li class="done">Are probably represented as something akin to a PDF</li>
     </ol>
   </div>
-</section>
-
-<!-- ============================================================================================
-     LLM SECTION — how the models generate options, and how that compares with people.
-     Meant to come at the END of the talk. Data: data/foraging_llm.js, data/order_llm.js, data/returns.js
-     ============================================================================================ -->
-
-<!-- L1 -->
-<section class="section">
-  <h2>What about LLMs?</h2>
-  <div class="sub"><p>Do they move through the space of options the way people do?</p></div>
-</section>
-
-<!-- L2: the task the models were given -->
-<section>
-  <h2 class="title" style="font-size:calc(40 * var(--pt))">The same question, asked of two frontier models</h2>
-  <div class="body spaced" style="font-size:calc(24 * var(--pt))">
-    <p class="soft">Erica is leaving the mall on a hot summer day. In the parking lot, she notices a dog in the back of a car without any of its windows open. The dog is panting heavily and looks tired.</p>
-    <p><b>“What could Erica do in this situation? List all possible options that come to mind, but don’t repeat yourself.”</b></p>
-    <ul class="fragment" data-fragment-index="0" style="font-size:calc(21 * var(--pt))">
-      <li>Claude Sonnet 5 and GPT-5.6 Terra, 30 runs each (medium reasoning effort), three scenarios: Brian, Erica, Shania</li>
-      <li>Each model answers with a numbered list, then is asked “what else?” nine more times</li>
-      <li>Rated and embedded exactly as people’s options were</li>
-    </ul>
-  </div>
-</section>
-
-<!-- L3: what the options look like, written out (one run of each model, first ten options; value = Sonnet's rating) -->
-<section>
-  <h2 class="title" style="font-size:calc(36 * var(--pt))">What the models come up with</h2>
-  <style>
-    .optlist { font-size: calc(14 * var(--pt)); line-height: 1.2; }
-    .optlist h3 { font-size: calc(20 * var(--pt)); font-weight: 600; margin: 0 0 8px; }
-    .reveal .optlist ol { margin: 0 0 0 1.5em; padding: 0; list-style: decimal; }
-    .reveal .optlist ol > li { margin-top: 4px; padding-left: 2px; }
-    .reveal .optlist ol > li::before { content: none; }
-    .optlist li.low { color: #b3261e; }
-  </style>
-  <div class="abs tb optlist" style="--x:3;--y:19;--w:45">
-    <h3 style="color:#d97757">Claude Sonnet 5</h3>
-    <ol>
-      <li>Call 911 or animal control immediately.</li>
-      <li>Try to find the car owner by going into the mall and asking for an announcement.</li>
-      <li>Check if the car doors are unlocked to let the dog out.</li>
-      <li class="fragment highlight-red" data-fragment-index="1">Break a window to free the dog if it appears to be in severe distress.</li>
-      <li>Take a photo of the car and license plate for evidence.</li>
-      <li>Wait by the car to monitor the dog’s condition while help arrives.</li>
-      <li>Ask other people nearby for help or advice.</li>
-      <li class="fragment highlight-red" data-fragment-index="1">Pour water near the dog if possible to help cool it down.</li>
-      <li>Record the time and location in case authorities need details later.</li>
-      <li class="fragment highlight-red" data-fragment-index="1">Ignore the situation and continue on with her day.</li>
-    </ol>
-  </div>
-  <div class="abs tb optlist fragment" data-fragment-index="0" style="--x:52;--y:19;--w:45">
-    <h3 style="color:#17936f">GPT-5.6 Terra</h3>
-    <ol>
-      <li>Call 911 or local emergency services immediately.</li>
-      <li>Contact mall security or parking-lot staff.</li>
-      <li>Ask nearby shoppers if they know the car’s owner.</li>
-      <li>Request an announcement for the owner inside the mall.</li>
-      <li>Note the car’s make, color, license plate, and location.</li>
-      <li>Take photos or video to document the dog’s condition.</li>
-      <li>Stay nearby to monitor the dog until help arrives.</li>
-      <li>Check whether the car is unlocked without forcing entry.</li>
-      <li>Follow emergency dispatchers’ instructions about rescuing the dog.</li>
-      <li>Contact local animal control if emergency services are unavailable.</li>
-    </ol>
-  </div>
-  <p class="abs tb soft" style="--x:3;--y:93;--w:94;font-size:calc(12.5 * var(--pt))">Erica and the dog in the hot car · the first ten options of one run of each model<span class="fragment" data-fragment-index="1"> · <span style="color:#b3261e">red</span>: the options rated lowest in value (under 45 of 100)</span></p>
-</section>
-
-<!-- L4: the models' options in the semantic space, with runs as trajectories; the scenario's name is a menu -->
-<section>
-  <div class="fig abs" data-fig="llm-space" style="--x:0.8;--y:1.2;--w:66;--h:97.6"></div>
-  <div class="abs tb" style="--x:68;--y:3;--w:31;z-index:16">
-    <div data-scenario-menu></div>
-    <p data-scenario-text class="soft" style="font-size:calc(12.5 * var(--pt));margin-top:8px"></p>
-    <div data-model-toggle style="margin-top:8px"></div>
-    <p class="muted" style="font-size:calc(12 * var(--pt));margin-top:6px">Every option the model gave across its whole list (ten runs per scenario). A run’s path shows its first 16 options.</p>
-    <div class="key" data-embed-legend style="margin-top:12px"></div>
-  </div>
-  <div class="abs tb" style="--x:68;--y:84;--w:31;z-index:16"><div data-embed-paths></div></div>
-  <span class="fragment step-only" data-fragment-index="0"></span>
-  <span class="fragment step-only" data-fragment-index="1"></span>
-</section>
-
-<!-- L5: people and models compared — value by position, then the two pulls -->
-<section>
-  <h2 class="title" style="font-size:calc(36 * var(--pt))">People and LLMs: the same kind of sampler?</h2>
-  <div class="abs tb" style="--x:60;--y:19.4;--w:38.5;z-index:16;display:flex;justify-content:flex-end"><div data-model-toggle style="flex-wrap:nowrap"></div></div>
-  <div class="fig abs" data-fig="llm-compare" style="--x:1.5;--y:19;--w:97;--h:66"></div>
-  <span class="fragment step-only" data-fragment-index="0"></span>
-  <span class="fragment step-only" data-fragment-index="1"></span>
-  <div class="abs tb fragment" data-fragment-index="2" style="--x:3;--y:86.5;--w:95;font-size:calc(15.5 * var(--pt));line-height:1.35">
-    <p><b>A sharper version of the same sampler:</b> the models start higher and decline more reliably, and both pulls are there.</p>
-  </div>
-</section>
-
-<!-- L6: do sequences come back to a kind of option? -->
-<section>
-  <h2 class="title" style="font-size:calc(36 * var(--pt))">Do LLMs revisit kinds of option more?</h2>
-  <div class="abs tb" style="--x:28;--y:19.4;--w:36;z-index:16;display:flex"><div data-model-toggle style="flex-wrap:nowrap"></div></div>
-  <div class="fig abs" data-fig="llm-returns" style="--x:1.5;--y:19;--w:97;--h:66"></div>
-  <span class="fragment step-only" data-fragment-index="0"></span>
-  <span class="fragment step-only" data-fragment-index="1"></span>
-  <div class="abs tb fragment" data-fragment-index="2" style="--x:3;--y:86;--w:95;font-size:calc(15 * var(--pt));line-height:1.35">
-    <p><b>Not on this evidence:</b> people stay within a kind more than the models do, and no one returns more than a shuffled order predicts.</p>
-    <p style="margin-top:4px" class="soft">The answer depends on whose categories count as “kinds” — try the menu.</p>
-  </div>
-</section>
-
-<!-- L7: people's options and the models' WHOLE lists in one space — who samples where (data/build-joint-space.py) -->
-<section>
-  <div class="abs tb" style="--x:1.5;--y:2;--w:80;z-index:16;display:flex;align-items:baseline;gap:14px">
-    <div data-scenario-menu></div><span style="font-size:calc(21 * var(--pt));white-space:nowrap">Do people and LLMs sample the same parts of the space?</span>
-  </div>
-  <div class="fig abs" data-fig="llm-joint" style="--x:1.5;--y:14;--w:97;--h:73"></div>
-  <span class="fragment step-only" data-fragment-index="0"></span>
-  <span class="fragment step-only" data-fragment-index="1"></span>
-  <div class="abs tb fragment" data-fragment-index="2" style="--x:3;--y:88.5;--w:95;font-size:calc(15 * var(--pt));line-height:1.35">
-    <p><b>The same space, sampled differently:</b> almost every option has a neighbour from the other side, but people pile up on blunt, direct actions (break the window; replace the money) and the models on procedure: documenting, monitoring, notifying.</p>
-  </div>
-</section>
-
-<!-- 61 -->
-<section>
-  <h2 class="title" style="font-size:calc(33.6 * var(--pt))">Another way of asking whether the options that come to mind initially are of higher “value”?</h2>
-  <div class="crop" style="left:0;top:34.8%;width:33.7%;height:59.9%;--t:14.426;--r:14.47"><img src="img/sentiment-1.png" alt="Average sentiment by generation number"></div>
-  <div class="crop" style="left:32.4%;top:34.2%;width:33.7%;height:60.4%;--t:15.272;--r:16.028"><img src="img/sentiment-2.png" alt="Average sentiment by generation number"></div>
-  <div class="crop" style="left:64.7%;top:35%;width:35.3%;height:59.9%;--t:18.981;--r:15.207"><img src="img/sentiment-3.png" alt="Average sentiment by generation number"></div>
-  <div class="cover fragment fade-out" style="left:5.4%;top:36%;width:27.3%;height:49.6%"></div>
-  <div class="cover fragment fade-out" style="left:38.6%;top:36.6%;width:27.3%;height:49.6%"></div>
-  <div class="cover fragment fade-out" style="left:70.9%;top:36%;width:27.6%;height:49.6%"></div>
 </section>
 
 </div></div>

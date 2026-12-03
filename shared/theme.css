@@ -21,9 +21,9 @@
 
   /* type */
   --font: "Montserrat", "Helvetica Neue", Arial, sans-serif;
-  --font-diagram: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-math: "Times New Roman", Times, serif;
-  --font-mono: "Courier New", Courier, monospace;
+  --font-diagram: var(--font);      /* one family throughout: diagrams, formulas and statistics too */
+  --font-math: var(--font);
+  --font-mono: var(--font);
   --title-size: calc(44 * var(--pt));
   --big-title-size: calc(60 * var(--pt));
   --body-size: calc(28 * var(--pt));
@@ -126,7 +126,7 @@ p.abs.center { padding: 0 var(--inset); }
 .reveal ul { list-style: none; }
 .reveal ul > li { position: relative; padding-left: 24px; margin-top: calc(10 * var(--pt)); }
 .reveal ul > li:first-child { margin-top: 0; }
-.reveal ul > li::before { content: "•"; position: absolute; left: 0; font-family: Arial, sans-serif; }
+.reveal ul > li::before { content: "•"; position: absolute; left: 0; }
 .reveal ul ul { margin-top: calc(5 * var(--pt)); margin-left: 48px; font-size: var(--body2-size); }
 .reveal ul ul > li { margin-top: calc(5 * var(--pt)); }
 .reveal ol { list-style: none; counter-reset: n; }
@@ -260,3 +260,9 @@ html.print-pdf .fig-ctl, html.print-pdf .fig-tip { display: none !important; }
 .path-list .who { display: inline-block; }
 .path-list .step { margin: 0 0 2px; opacity: 0; transition: opacity .35s; }
 .path-list .step.on { opacity: 1; }
+
+/* typed answers (deck.js): a .typed fragment is written letter by letter when it is shown; an .after-typed
+   element (data-after = the typed fragment's id) appears once that typing has finished */
+.after-typed { visibility: hidden; }
+.after-typed.on { visibility: visible; }
+.reveal .fragment.typed { transition: none; }

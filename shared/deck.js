@@ -38,7 +38,7 @@ window.Deck = (function () {
   }
   function sectionOf(el) { return el.closest('section'); }
 
-  function syncSection(section) {
+  function syncSection(section, arrived) {
     if (!section) return;
     const step = stepOf(section);
     section.querySelectorAll('.fig[data-fig]').forEach(el => {
@@ -57,7 +57,7 @@ window.Deck = (function () {
         const first = inst.step === -1;
         inst.step = step;
         inst.update(stateAt(spec, step), { first, step });
-      }
+      } else if (arrived && inst.enter) inst.enter();      // back on a slide whose figure is already in this state
     });
   }
 
@@ -92,17 +92,50 @@ window.Deck = (function () {
     }, options || {})).then(() => {
       const all = () => deck.getSlides().forEach(syncSection);
       const here = () => { syncSection(deck.getCurrentSlide()); };
-      deck.on('slidechanged', e => { syncSection(e.previousSlide); here(); });
+      deck.on('slidechanged', e => { syncSection(e.previousSlide); syncSection(deck.getCurrentSlide(), true); });
       deck.on('fragmentshown', here);
       deck.on('fragmenthidden', here);
       deck.on('overviewshown', all);
       deck.on('pdf-ready', () => setTimeout(all, 50));       // the PDF view shows every build at once
+      typing(deck);
+      // the overview (Esc) scrolls with a trackpad or wheel: reveal lays it out with transforms, so a scroll moves the selection
+      let wheelAcc = 0;
+      window.addEventListener('wheel', e => {
+        if (!deck.isOverview()) return;
+        e.preventDefault();
+        wheelAcc += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        const STEP = 70, n = Math.trunc(wheelAcc / STEP);            // px of scroll per slide
+        if (!n) return;
+        wheelAcc -= n * STEP;
+        const i = deck.getIndices().h, to = Math.max(0, Math.min(deck.getTotalSlides() - 1, i + n));
+        if (to !== i) deck.slide(to, 0);
+      }, { passive: false });
       // a control on a slide keeps its own keys: arrows in a menu must not turn the page
       document.querySelectorAll('.fig-ctl').forEach(stopKeys);
       const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
       fontsReady.then(() => { if (/print-pdf/.test(location.search)) all(); else here(); });
       return deck;
     });
+  }
+  /* Typed text. <span class="fragment typed" id="t1">words</span> is typed in letter by letter on its click;
+   * <div class="after-typed" data-after="t1"> appears when that typing is done. Arriving any other way (going
+   * back, jumping to the slide, printing) shows the finished state at once. */
+  function typing(deck) {
+    const timers = new Map(), printing = /print-pdf/.test(location.search);
+    const full = el => { if (el.dataset.text == null) el.dataset.text = el.textContent; return el.dataset.text; };
+    const after = el => (el.id ? document.querySelectorAll('.after-typed[data-after="' + el.id + '"]') : []);
+    const stop = el => { clearInterval(timers.get(el)); timers.delete(el); };
+    const settle = el => { stop(el); el.textContent = full(el); const on = printing || el.classList.contains('visible'); after(el).forEach(a => a.classList.toggle('on', on)); };
+    const all = () => document.querySelectorAll('.fragment.typed').forEach(settle);
+    deck.on('fragmentshown', e => {
+      const typed = (e.fragments || [e.fragment]).filter(f => f.classList.contains('typed'));
+      all();                                             // anything still typing finishes at once
+      typed.forEach(el => {
+        const text = full(el); let n = 0; el.textContent = ''; after(el).forEach(a => a.classList.remove('on'));
+        timers.set(el, setInterval(() => { el.textContent = text.slice(0, ++n); if (n >= text.length) settle(el); }, +el.dataset.speed || 32));
+      });
+    });
+    deck.on('fragmenthidden', all); deck.on('slidechanged', all); all();
   }
   function stopKeys(el) {
     ['keydown', 'keyup', 'keypress'].forEach(t => el.addEventListener(t, e => e.stopPropagation()));

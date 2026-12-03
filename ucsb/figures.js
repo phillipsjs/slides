@@ -16,9 +16,20 @@
 
   /* ---------- 11–13: what a contextual possibility space looks like ---------- */
   const bare = { type: 'space', frame: false, margin: { l: 34, r: 34, t: 8, b: 46 } };
+  /* ---------- the closing slide: ongoing projects, sampled one by one from a possibility space ---------- */
+  Deck.figure('futures', { type: 'futures', seed: 23, titleSize: 18, subSize: 14.5, items: [
+    { x: 165,  y: 225, title: 'What comes to mind next', sub: ['algorithmic models in finite spaces', '(“name a zoo animal”)'] },
+    { x: 480,  y: 195, title: 'Ad hoc categories', sub: ['generating instances of categories', 'made up on the spot'] },
+    { x: 795,  y: 225, title: 'Effortful search (fMRI)', sub: ['looking further when what comes', 'to mind is not good enough'] },
+    { x: 1110, y: 195, title: 'Across development', sub: ['how open-ended option generation', 'changes as children grow up'] },
+    { x: 1040, y: 500, title: 'LLM suggestions shift the space', sub: ['seeing a model’s options changes', 'the modal space, and judgments'] },
+    { x: 640,  y: 525, title: 'Generalizing to new contexts', sub: ['an information-theoretic account of', 'carrying options to novel situations'] },
+    { x: 225,  y: 505, title: 'Modal alignment in AI', sub: ['do models represent the', 'possibilities people do?'] }],
+    states: [{ show: 0 }, { show: 1 }, { show: 2 }, { show: 3 }, { show: 4 }, { show: 5 }, { show: 6 }, { show: 7 }] });
+  Deck.figure('valuemap-daniel', { type: 'valuemap', context: DANIEL, states: [{}, { collapse: true }, { grey: true }, { curve: true }] });
   Deck.figure('space-daniel', Object.assign({ context: DANIEL, states: [{}, { hist: true, curve: true }] }, bare));
   Deck.figure('space-heinz',  Object.assign({ context: HEINZ,  states: [{}, { hist: true, curve: true }] }, bare));
-  Deck.figure('space-all', { type: 'space', context: 'all', clipCircle: true, frame: false, xaxis: false,
+  Deck.figure('space-all', { type: 'space', context: 'all', units: true, clipCircle: true, frame: false, xaxis: false,
     margin: { l: 0, r: 0, t: 70, b: 0 }, states: [{ hist: true, curve: true }] });
 
   /* ---------- 19–23: placing actual actions in the space; modal distance ---------- */
@@ -30,19 +41,19 @@
     xlabel: 'Disvalue', margin: { l: 50, r: 10, t: 6, b: 34 }, states: [{ hist: true }] });
   Deck.figure('distance-run', Object.assign({ states: [
     Object.assign({ mark: 'run away' }, shown), {},
-    { probes: [{ value: 0, y: 64.4, from: 44.4 }] },
-    { probes: [{ value: 0, y: 64.4, from: 44.4 }, { value: 32, y: 69.4, from: 41.7 }] },
-    { probes: [{ value: 0, y: 64.4, from: 44.4 }, { value: 32, y: 69.4, from: 41.7 }, { value: 95, y: 74.3, from: 47, accent: true }] },
+    { probes: [{ value: 0, y: 64.4, from: 44.4, text: 'recheck his pockets' }] },
+    { probes: [{ value: 0, y: 64.4, from: 44.4, text: 'recheck his pockets' }, { value: 53, y: 69.4, from: 41.7, text: 'hand his sister his own ring' }] },
+    { probes: [{ value: 0, y: 64.4, from: 44.4, text: 'recheck his pockets' }, { value: 53, y: 69.4, from: 41.7, text: 'hand his sister his own ring' }, { value: 94, y: 74.3, from: 47, accent: true, text: 'panic and alert everyone' }] },
     { shade: true }] }, panel));
-  Deck.figure('distance-run-shaded', Object.assign({ states: [Object.assign({ mark: 'run away', shade: true, note: 'name' }, shown)] }, panel));
+  Deck.figure('distance-run-shaded', Object.assign({ states: [Object.assign({ mark: 'run away', shade: true, note: 'value' }, shown)] }, panel));
   Deck.figure('distance-taxi', Object.assign({ states: [Object.assign({ mark: 'call taxi', noline: true }, shown)] }, panel));
-  Deck.figure('distance-taxi-shaded', Object.assign({ states: [Object.assign({ mark: 'call taxi', shade: true, note: 'name' }, shown)] }, panel));
+  Deck.figure('distance-taxi-shaded', Object.assign({ states: [Object.assign({ mark: 'call taxi', shade: true, note: 'value' }, shown)] }, panel));
 
   /* ---------- 25–26: modal distance predicts judgments of force ---------- */
   Deck.figure('force-facets', { type: 'facets', kind: 'scatter', contexts: THREE, x: 'modalDistance', y: 'hadTo',
     xdomain: [0.2, 1], ydomain: [-12, 112], ylabel: 'Agreement agent\nwas forced', xlabel: 'Modal distance of actual action',
     states: [{ show: [] }, {}, { show: [DANIEL] }, {}, { show: [HEINZ, DANIEL] }, {}, { show: THREE }] });
-  Deck.figure('distance-bars', { type: 'facets', kind: 'bars', contexts: THREE, y: 'modalDistance', color: 'value',
+  Deck.figure('distance-bars', { type: 'facets', kind: 'bars', contexts: THREE, y: 'modalDistance', color: 'value', tip: ['modalDistance', 'hadTo'],
     ydomain: [0, 1], ylabel: 'Modal distance', xnames: true,
     states: [{ show: [DANIEL] }, {}, {}, { show: [HEINZ, DANIEL] }, {}, { show: THREE }] });
   Deck.figure('force-all', { type: 'scatter', source: 'actions', x: 'modalDistance', y: 'hadTo', xdomain: [0.2, 1], ydomain: [0, 100],
@@ -57,7 +68,7 @@
 
   /* ---------- 39–42: causal (and moral) judgments ---------- */
   const row = (y, ylabel, color, extra) => Object.assign({ type: 'facets', kind: 'bars', contexts: THREE, y, order: 'modalDistance',
-    color, ylabel, margin: { l: 118, r: 8, t: 2, b: 6 } }, extra);
+    color, ylabel, margin: { l: 118, r: 8, t: 2, b: 6 }, tip: ['modalDistance', 'cfNecessity', 'necessityStrength'] }, extra);
   Deck.figure('necessity-strength', row('necessityStrength', 'Necessity\nstrength', 'modalDistance',
     { states: [{ show: [] }, {}, {}, {}, { show: [DANIEL] }, {}, {}, { show: [HEINZ, DANIEL] }, {}, {}, { show: THREE }] }));
   Deck.figure('cf-necessity', row('cfNecessity', 'Counterfactual\nnecessity', 'modalDistance',
@@ -69,7 +80,7 @@
     xdomain: [0, 70], ydomain: [-5, 105], ylabel: 'Causal judgment', ybold: true, xlabel: 'Necessity strength', xbold: true,
     states: [{ show: [] }, {}, { show: [DANIEL] }, { show: [DANIEL, AHMED] }, { show: THREE }] });
   Deck.figure('strength-bars', { type: 'facets', kind: 'bars', contexts: THREE, y: 'necessityStrength', order: 'modalDistance',
-    color: 'modalDistance', xnames: true, ylabel: 'Necessity strength', states: [{ show: THREE }] });
+    color: 'modalDistance', xnames: true, ylabel: 'Necessity strength', tip: ['necessityStrength', 'causal'], states: [{ show: THREE }] });
   const necessity = (y, ylabel, caption, yshort) => ({ type: 'scatter', source: 'actions', x: 'necessityStrength', y,
     xdomain: [0, 90], ydomain: [0, 100], xlabel: 'Necessity strength of the actual action', ylabel, xshort: 'necessity strength', yshort,
     label: y === 'causal' ? { context: DANIEL, field: 'short', up: ['blame maid of honor', 'run away', 'call taxi'] } : null, rpos: [.8, .9],
