@@ -251,3 +251,12 @@ html.print-pdf .fig-ctl, html.print-pdf .fig-tip { display: none !important; }
 @media print {
   .fig-ctl, .fig-tip { display: none !important; }
 }
+
+/* a path through the option space written out over a 3-D figure (charts.js embed3d) */
+.path-list { position: absolute; left: 10px; top: 6px; max-width: 47%; z-index: 3; pointer-events: none; text-align: left; font-size: calc(15 * var(--pt)); line-height: 1.32; color: #222; }
+.path-list.long { font-size: calc(12.5 * var(--pt)); white-space: nowrap; max-width: none; }
+.path-list .who { font-weight: 700; margin-bottom: 3px; }
+.path-list .who, .path-list .step span { background: rgba(255,255,255,.84); padding: 0 5px; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.path-list .who { display: inline-block; }
+.path-list .step { margin: 0 0 2px; opacity: 0; transition: opacity .35s; }
+.path-list .step.on { opacity: 1; }

@@ -66,19 +66,6 @@
   <div class="sub"><p>One possibility – they “forage” options from this kind of environment</p></div>
 </section>
 
-<!-- F6: Brownian walk and Lévy flight, simulated in Heinz's option space (was a picture) -->
-<section class="photo">
-  <img class="bleed" src="img/forage-bg.jpeg" alt="">
-  <div class="fragment" data-fragment-index="0" style="position:absolute;left:3.4%;top:6%;width:93.2%;height:88%;background:#fff;border-radius:6px"></div>
-  <div class="fig abs fragment" data-fig="forage-walks" data-fragment-index="0" style="--x:4.6;--y:8;--w:90.8;--h:84.6"></div>
-  <span class="fragment step-only" data-fragment-index="1"></span>
-</section>
-
-
-<!-- F10 -->
-<section class="section">
-  <h2 style="height:52%;font-size:calc(47 * var(--pt))">Key question: What are the characteristics you’d expect if people are “foraging” through the space of possible options?</h2>
-</section>
 
 <!-- F11: the distribution of step lengths for each kind of walk, simulated (was a picture) -->
 <section>
@@ -101,31 +88,9 @@
   <span class="fragment step-only" data-fragment-index="3"></span>
 </section>
 
-<!-- new: what predicts the next option — value and proximity (data/ratings/analyze_order.py) -->
-<section>
-  <h2 class="title" style="font-size:calc(38 * var(--pt))">What predicts the next option?</h2>
-  <div class="fig abs" data-fig="forage-order" style="--x:1.5;--y:20;--w:97;--h:62"></div>
-  <span class="fragment step-only" data-fragment-index="0"></span>
-  <span class="fragment step-only" data-fragment-index="1"></span>
-  <span class="fragment step-only" data-fragment-index="2"></span>
-  <span class="fragment step-only" data-fragment-index="3"></span>
-  <div class="abs tb fragment" data-fragment-index="4" style="--x:3;--y:84;--w:95;font-size:calc(15.5 * var(--pt));line-height:1.35;white-space:nowrap">
-    <p><b>A sampler with two pulls:</b> each new option is drawn toward <span style="color:#4a66c9;font-weight:600">better options</span> and toward options <span style="color:#c9603f;font-weight:600">near the last one</span>.</p>
-    <p style="margin-top:6px">Not a Lévy flight, not value alone: a locally biased walk over a value-weighted space, where longer jumps cost time.</p>
-  </div>
-</section>
 
-<!-- F14 -->
-<section>
-  <div class="abs tb s32" style="--x:0.2;--y:2.6;--w:86;z-index:2">Distributions of time spent thinking</div>
-  <img class="fit" src="img/thinking-times.png" alt="Distributions of thinking times, six scenarios" style="left:0.2%;top:6.9%;width:98.2%;height:93.1%">
-  <div class="cover fragment fade-out" data-fragment-index="0" style="left:7.4%;top:16.6%;width:23.5%;height:30.1%"></div>
-  <div class="cover fragment fade-out" data-fragment-index="1" style="left:39.7%;top:16.6%;width:23.5%;height:30.1%"></div>
-  <div class="cover fragment fade-out" data-fragment-index="2" style="left:71.9%;top:16.6%;width:23.5%;height:30.1%"></div>
-  <div class="cover fragment fade-out" data-fragment-index="3" style="left:7.4%;top:59.8%;width:23.5%;height:30.2%"></div>
-  <div class="cover fragment fade-out" data-fragment-index="3" style="left:39.5%;top:59.8%;width:23.5%;height:30.2%"></div>
-  <div class="cover fragment fade-out" data-fragment-index="3" style="left:72.2%;top:59.8%;width:23.5%;height:30.2%"></div>
-</section>
+
+
 
 
 </div></div>
@@ -137,9 +102,11 @@
 <script src="data/data.js"></script>
 <script src="data/foraging.js"></script>
 <script src="data/foraging6.js"></script>
+<script src="data/search_sim.js"></script>
 <script src="data/order.js"></script>
 <script src="data/order_human.js"></script>
 <script src="data/rt.js"></script>
+<script src="data/lags.js"></script>
 <script src="data/order_llm.js"></script>
 <script src="data/foraging_llm.js"></script>
 <script src="data/returns.js"></script>

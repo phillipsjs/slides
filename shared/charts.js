@@ -703,9 +703,9 @@
    * ===================================================================================== */
   const Walk = {
     SPACE_H: 6, G_SD: 0.1, B_SD: 0.07, L_MIN: 0.03, L_MAX: 3, MU: 2,
-    names: { gaussian: 'Gaussian walk', brownian: 'Brownian walk', levy: 'Lévy flight' },
+    names: { gaussian: 'Gaussian walk', brownian: 'Brownian walk', levy: 'Lévy flight', search: 'Structured search' },
     rule: { gaussian: 'step length ~ |N(0, 0.1)|', brownian: 'Gaussian step in x and in y', levy: 'P(length) ~ length⁻²' },
-    blurb: { gaussian: 'every step small', brownian: 'every step about the same small size', levy: 'mostly small steps, now and then a long jump' },
+    blurb: { gaussian: 'every step small', brownian: 'every step about the same small size', levy: 'mostly small steps, now and then a long jump', search: 'every step lands on an option: better, or nearby' },
     normal(r) { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()); },
     step(kind, r) {
       if (kind === 'brownian') return [Walk.B_SD * Walk.normal(r), Walk.B_SD * Walk.normal(r)];
@@ -735,6 +735,11 @@
     let seed = o.seed || 7, shown = new Set(), timer = null;
 
     function simulate(kind, s) {
+      if (kind === 'search') {                           // precomputed with the fitted model (ratings/simulate_search.py): every step lands on an option
+        const R = (window.SEARCH_RUNS || {})[String(o.scenario)] || [[0]], seq = R[s % R.length], foundAt = new Map();
+        seq.forEach((j, i) => foundAt.set(j, i));
+        return { pts: seq.map(j => [opts[j].u, opts[j].v]), foundAt, N: seq.length - 1 };
+      }
       const r = jitter(s), start = opts[o.start ?? 0];
       let u = start.u, v = start.v; const pts = [[u, v]], foundAt = new Map();
       const look = i => opts.forEach((q, j) => { if (!foundAt.has(j) && Math.hypot(q.u - u, q.v - v) < REACH) foundAt.set(j, i); });
@@ -745,12 +750,12 @@
         u = Math.max(0, Math.min(UW, u)); v = Math.max(0, Math.min(UH, v));
         pts.push([u, v]); look(i);
       }
-      return { pts, foundAt };
+      return { pts, foundAt, N };
     }
     const panels = kinds.map((kind, i) => {
       const g = svg.append('g').attr('transform', `translate(${i * (pw + gap)},0)`).style('opacity', 0);
       g.append('text').attr('x', pw / 2).attr('y', 26).attr('text-anchor', 'middle').attr('font-size', 30).attr('font-weight', 700).text(Walk.names[kind]);
-      g.append('text').attr('x', pw / 2).attr('y', 50).attr('text-anchor', 'middle').attr('font-size', 17).style('fill', css('--muted')).text(Walk.blurb[kind]);
+      g.append('text').attr('x', pw / 2).attr('y', 50).attr('text-anchor', 'middle').attr('font-size', kinds.length > 2 ? 14.5 : 17).style('fill', css('--muted')).text(Walk.blurb[kind]);
       const inner = g.append('g').attr('transform', `translate(0,${top})`);
       inner.append('rect').attr('width', pw).attr('height', ph).attr('fill', '#fff').attr('stroke', css('--chart-frame'));
       const dots = inner.append('g').selectAll('circle').data(opts).join('circle').attr('cx', q => q.u * k).attr('cy', q => q.v * k).attr('r', 4.5).attr('fill', '#d6d6d6')
@@ -774,17 +779,16 @@
         const want = hit ? (q.p.c >= 0 ? model.clusters[q.p.c].color : '#666') : '#d6d6d6';
         if (this.getAttribute('fill') !== want) d3.select(this).attr('fill', want).attr('r', hit ? 5.5 : 4.5);
       });
-      P.count.text(`${n} steps · ${found} options found · ${cl.size} of ${model.clusters.length} kinds of option`);
+      P.count.attr('font-size', kinds.length > 2 ? 16 : 18).text(`${n} steps · ${found} options found · ${cl.size} of ${model.clusters.length} kinds`);
     }
     function run(list, animate) {
-      if (timer) { timer.stop(); timer = null; panels.forEach(P => { if (P.sim && P.at < N) draw(P, N); }); }
-      list.forEach(P => { P.sim = simulate(P.kind, seed); draw(P, animate ? 0 : N); });
+      if (timer) { timer.stop(); timer = null; panels.forEach(P => { if (P.sim && P.at < P.sim.N) draw(P, P.sim.N); }); }
+      list.forEach(P => { P.sim = simulate(P.kind, seed); draw(P, animate ? 0 : P.sim.N); });
       if (!animate || !list.length) return;
       const ms = o.ms || 9000;
       timer = d3.timer(t => {
-        const n = Math.min(N, Math.floor(N * t / ms));
-        list.forEach(P => { if (n !== P.at) draw(P, n); });
-        if (n >= N) { timer.stop(); timer = null; }
+        list.forEach(P => { const n = Math.min(P.sim.N, Math.floor(P.sim.N * t / ms)); if (n !== P.at) draw(P, n); });
+        if (t >= ms) { list.forEach(P => { if (P.at < P.sim.N) draw(P, P.sim.N); }); timer.stop(); timer = null; }
       });
     }
     const ctl = control(el, 'right:0;bottom:0;');
@@ -962,7 +966,20 @@
       return out;
     }
     const CFG = { displayModeBar: false, responsive: false, scrollZoom: true };
-    const drawPaths = () => Plotly.react(hostP, pathTraces(), layoutP, Object.assign({}, CFG, { staticPlot: false, scrollZoom: false }));
+    // the latest path written out, top left: its options appear one by one as the path is drawn
+    const listEl = d3.select(el).append('div').attr('class', 'path-list'); let lastOn = null, listKey = null;
+    function paintList() {
+      const k = o.pathList === false || lastOn == null || !on.has(lastOn) ? null : lastOn;
+      if (k == null) { listEl.style('display', 'none'); listKey = null; return; }
+      const all = pathOf(k), n = shownSteps[k] ?? all.length, col = PATH[k % PATH.length], key = sc + '|' + mi + '|' + feat[k];
+      if (key !== listKey) {
+        listKey = key; listEl.style('display', null).classed('long', all.length > 10).selectAll('*').remove();
+        const w = who(k); listEl.append('div').attr('class', 'who').style('color', col).text(w[0].toUpperCase() + w.slice(1));
+        listEl.append('div').selectAll('div.step').data(all).join('div').attr('class', 'step').html((p, j) => `<span><b style="color:${col}">${j + 1}</b> ${esc(clip(p.text, all.length > 10 ? 50 : 64))}</span>`);
+      }
+      listEl.selectAll('.step').classed('on', (p, j) => j < n);
+    }
+    const drawPaths = () => { paintList(); return Plotly.react(hostP, pathTraces(), layoutP, Object.assign({}, CFG, { staticPlot: false, scrollZoom: false })); };
     let wired = false;
     const draw = () => { drew = true; drawPaths();
       return Plotly.react(host, ptTraces(), layout, CFG).then(() => {
@@ -1013,7 +1030,7 @@
         c.append('span').text(model.pathLabels ? 'Run' : 'Participant');
         chips = c.selectAll('button.p').data(d3.range(feat.length)).join('button').attr('class', 'p').attr('type', 'button')
           .attr('title', k => `${who(k)} · ${model.paths[feat[k]].length} options` + (o.pathSteps && model.paths[feat[k]].length > o.pathSteps ? `, the first ${o.pathSteps} drawn` : '')).html(k => `<i style="background:${PATH[k % PATH.length]}"></i>${model.pathLabels ? model.pathLabels[feat[k]] : k + 1}`)
-          .on('click', (e, k) => { if (on.has(k)) { on.delete(k); clearInterval(timers[k]); delete shownSteps[k]; } else { on.add(k); play(k); } paintFurniture(); draw(); e.currentTarget.blur(); });
+          .on('click', (e, k) => { if (on.has(k)) { on.delete(k); clearInterval(timers[k]); delete shownSteps[k]; if (lastOn === k) lastOn = on.size ? [...on].pop() : null; } else { on.add(k); lastOn = k; play(k); } paintFurniture(); draw(); e.currentTarget.blur(); });
         c.append('button').attr('type', 'button').attr('title', 'Draw the shown paths again').text('replay')
           .on('click', e => { [...on].forEach(play); draw(); e.currentTarget.blur(); });
         c.append('button').attr('type', 'button').attr('title', `Five others (of ${model.paths.length})`).text('others')
@@ -1035,7 +1052,7 @@
     if (menuEl && !menuEl.firstChild) {
       const c = d3.select(menuEl).classed('fig-ctl inline', true); Deck.stopKeys(menuEl);
       const s = c.append('select').attr('class', 'label big').attr('title', 'Switch scenario');
-      F.order.forEach(k => s.append('option').attr('value', k).text(D.contexts[k - 1].agent));
+      (F.menu || F.order).forEach(k => s.append('option').attr('value', k).text(D.contexts[k - 1].agent));
       s.property('value', sc).on('change', function () { sc = this.value; build(); });
       c.append('span').attr('class', 'caret').text('▾');
     }
@@ -1043,7 +1060,9 @@
     return { update(s, info) {
       const before = on; state = s; on = new Set(s.paths || []);
       [...before].filter(k => !on.has(k)).forEach(k => { clearInterval(timers[k]); delete shownSteps[k]; });
-      if (!info.first) [...on].filter(k => !before.has(k)).forEach(play);
+      const added = [...on].filter(k => !before.has(k));
+      if (added.length) lastOn = added[added.length - 1]; else if (!on.has(lastOn)) lastOn = on.size ? [...on].pop() : null;
+      if (!info.first) added.forEach(play);
       if ('rotate' in s) spin = !!s.rotate;
       paintFurniture(); draw(); startTurn();
     } };
@@ -1064,6 +1083,9 @@
     const pw = (W - m.l - m.r - gx * (cols - 1)) / cols, ph = (H - m.t - m.b - gy * (rows - 1)) / rows;
     const XMAX = o.max || (key === 'd' ? 1.2 : 60), BW = o.bin || (key === 'd' ? 0.05 : 2.5), nb = Math.round(XMAX / BW), LO = key === 'd' ? 0.02 : 0.5;
     let log = false, state = {};
+    const SEARCH = '#0b8a5f', WALKC = { brownian: '#8a3fb5', levy: '#d97a00' };
+    const rowsOn = ['shuf', 'pool', 'brownian', 'levy', 'search'].filter(k => !(k === 'shuf' && o.shuffled === false) && !(k === 'pool' && (o.pool === false || o.shuffled === false)) && !((k === 'brownian' || k === 'levy') && !o.walkers));
+    const LY = {}; rowsOn.forEach((k, i) => { LY[k] = 18 + 18 * i; });
     const data = F.order.map(v => {
       const vals = F.scen[v].steps.map(s => s[key]), n = vals.length;
       const bins = d3.range(nb).map(b => ({ lo: b * BW, hi: (b + 1) * BW, c: 0 }));
@@ -1072,7 +1094,7 @@
       for (let j = 0; j < edges.length - 1; j++) { const c = vals.filter(x => x >= edges[j] && x < edges[j + 1]).length; if (c >= 2) lb.push({ x: Math.sqrt(edges[j] * edges[j + 1]), d: c / n / (edges[j + 1] - edges[j]), c }); }
       return { v, n, bins, lb, median: d3.median(vals), over: vals.filter(x => x > XMAX).length, name: D.contexts[v - 1].agent };
     });
-    const x = d3.scaleLinear([0, XMAX], [0, pw]), ymax = Math.ceil(d3.max(data.flatMap(d => d.bins), b => b.pct) / 5) * 5, y = d3.scaleLinear([0, ymax], [ph, 0]);
+    const x = d3.scaleLinear([0, XMAX], [0, pw]), ymax = Math.ceil(Math.max(d3.max(data.flatMap(d => d.bins), b => b.pct), o.walkers ? d3.max(F.order.flatMap(v => { const B = F.scen[v].base || {}; return (B.brownian || []).concat(B.levy || []); })) || 0 : 0) / 5) * 5, y = d3.scaleLinear([0, ymax], [ph, 0]);
     const all = data.flatMap(d => d.lb), lx = d3.scaleLog([LO, d3.max(all, p => p.x) * 1.3], [0, pw]), ly = d3.scaleLog([d3.min(all, p => p.d) / 2, d3.max(all, p => p.d) * 2], [ph, 0]);
     const unit = key === 'd' ? 'Cosine distance between one option and the next' : 'Seconds until the next option';
     svg.append('text').attr('x', m.l).attr('y', 30).attr('font-size', 30).attr('font-weight', 700).text(o.title || (key === 'd' ? 'Distributions of (semantic) distances' : 'Distributions of time spent thinking'));
@@ -1098,12 +1120,29 @@
         bl.append('path').attr('d', outline(B.shuf)).attr('fill', 'none').attr('stroke', '#c00000').attr('stroke-width', 2.2);
         bl.append('text').attr('x', 8).attr('y', 18).attr('font-size', 14).style('fill', '#c00000').text(`shuffled ${num(B.shufMedian)}`);
         bl.append('text').attr('x', 8).attr('y', 36).attr('font-size', 14).style('fill', '#777').text(`any two ${num(B.poolMedian)}`);
+        if (o.pool === false) bl.selectAll('path[stroke-dasharray], text:last-of-type').remove();
+        if (o.shuffled === false) bl.selectAll('*').remove();
       }
+      // what the structured-search model predicts (ratings/simulate_search.py)
+      const sg = g.append('g').style('opacity', 0).style('pointer-events', 'none');
+      if (B && B.search) {
+        let p = `M${x(0)},${y(0)}`; B.search.slice(0, nb).forEach((v, j) => { p += `V${y(v)}H${x((j + 1) * B.bin)}`; });
+        sg.append('path').attr('d', p + `V${y(0)}`).attr('fill', 'none').attr('stroke', SEARCH).attr('stroke-width', 2.6);
+        sg.append('text').attr('x', 8).attr('y', LY.search).attr('font-size', 14).attr('font-weight', 600).attr('paint-order', 'stroke').attr('stroke', '#fff').attr('stroke-width', 4).style('fill', SEARCH).text(`structured search ${num(B.searchMedian)}`);
+      }
+      // the two foragers of the simulation slide, walking through this scenario's options
+      const wg = {};
+      if (B && B.levy) ['brownian', 'levy'].forEach(k => {
+        wg[k] = g.append('g').style('opacity', 0).style('pointer-events', 'none');
+        let p = `M${x(0)},${y(0)}`; B[k].slice(0, nb).forEach((v, j) => { p += `V${y(v)}H${x((j + 1) * B.bin)}`; });
+        wg[k].append('path').attr('d', p + `V${y(0)}`).attr('fill', 'none').attr('stroke', WALKC[k]).attr('stroke-width', 2.2);
+        wg[k].append('text').attr('x', 8).attr('y', LY[k]).attr('font-size', 14).attr('font-weight', 600).attr('paint-order', 'stroke').attr('stroke', '#fff').attr('stroke-width', 4).style('fill', WALKC[k]).text(`${k === 'levy' ? 'Lévy flight' : 'Brownian walk'} ${num(B[k + 'Median'])}`);
+      });
       const lg = g.append('g').style('opacity', 0);
       lg.append('path').attr('fill', 'none').attr('stroke', '#333').attr('stroke-width', 1.5).attr('d', d3.line().x(p => lx(p.x)).y(p => ly(p.d))(d.lb));
       lg.selectAll('circle').data(d.lb).join('circle').attr('cx', p => lx(p.x)).attr('cy', p => ly(p.d)).attr('r', 4.5).attr('fill', '#7b93e0').attr('stroke', '#222')
         .on('mousemove', (e, p) => api.tip.show(e, `<b>${esc(d.name)}</b><br><span class="k">about</span> ${num(p.x)}<br>${p.c} <span class="k">of ${d.n} steps</span>`)).on('mouseleave', api.tip.hide);
-      return { d, g, ax, ay, bars, lg, bl, col: i % cols };
+      return { d, g, ax, ay, bars, lg, bl, sg, wg, col: i % cols };
     });
     function axes(animate) {
       const t = animate ? T : 0;
@@ -1118,24 +1157,36 @@
     }
     // the key to the baselines, under the title
     const keyG = svg.append('g').attr('transform', `translate(${m.l},52)`).style('opacity', 0), items = [
-      ['bar', 'people: one option to the next'], ['shuf', 'the same person’s options in a random order'], ['pool', 'any two options in the scenario']];
+      ['bar', 'people: one option to the next'], ['shuf', 'the same person’s options in a random order'], ['pool', 'any two options in the scenario'], ['brownian', 'Brownian walk'], ['levy', 'Lévy flight'], ['search', 'structured search']].filter(d => d[0] === 'bar' || rowsOn.includes(d[0]));
+    const keyOf = {};
     let kx = 0;
     items.forEach(([k, label]) => {
       const g = keyG.append('g').attr('transform', `translate(${kx},0)`);
+      keyOf[k] = g.style('opacity', 0);
+      if (k === 'search' || WALKC[k]) { const c = WALKC[k] || SEARCH; g.append('line').attr('x2', 22).attr('y1', -5).attr('y2', -5).attr('stroke', c).attr('stroke-width', 2.6); const t = g.append('text').attr('x', 28).attr('font-size', 15).attr('font-weight', 600).style('fill', c).text(label); kx += 28 + t.node().getComputedTextLength() + 26; return; }
       if (k === 'bar') g.append('rect').attr('y', -11).attr('width', 20).attr('height', 12).attr('fill', '#7b93e0').attr('stroke', '#222').attr('stroke-width', .8);
       else g.append('line').attr('x2', 22).attr('y1', -5).attr('y2', -5).attr('stroke', k === 'shuf' ? '#c00000' : '#999').attr('stroke-width', k === 'shuf' ? 2.2 : 1.6).attr('stroke-dasharray', k === 'pool' ? '5 3' : null);
       const t = g.append('text').attr('x', 28).attr('font-size', 15).text(label); kx += 28 + t.node().getComputedTextLength() + 26;
     });
     let baseOn = false;
-    const paintBase = animate => { const on = baseOn && !log, t = animate ? T : 0; keyG.transition().duration(t).style('opacity', on ? 1 : 0); panels.forEach(P => P.bl.interrupt().transition().duration(t).style('opacity', on ? 1 : 0)); bbtn.classed('on', baseOn); };
+    const paintBase = animate => { const on = baseOn && !log, so = ovl.has('search') && !log, wo = k => ovl.has(k) && !log, any = so || wo('brownian') || wo('levy'), t = animate ? T : 0, vis = (sel, v) => sel.interrupt().transition().duration(t).style('opacity', v ? 1 : 0);
+      keyG.style('opacity', 1); Object.entries(keyOf).forEach(([k, g]) => vis(g, k === 'bar' ? on || any : k === 'search' ? so : WALKC[k] ? wo(k) : on));
+      panels.forEach(P => { vis(P.bl, on); vis(P.sg, so); Object.keys(P.wg).forEach(k => vis(P.wg[k], wo(k))); }); bbtn.classed('on', baseOn); obtn.classed('on', d => ovl.has(d[0])); };
+    let ovl = new Set(), obtn = d3.select(null);
     const ctl = control(el, 'right:12px;top:6px;');
     const bbtn = ctl.append('button').attr('type', 'button').attr('title', 'What the distances would be if order did not matter').text('baseline')
-      .style('display', key === 'd' ? null : 'none').on('click', e => { baseOn = !baseOn; paintBase(true); e.currentTarget.blur(); });
+      .style('display', key === 'd' && o.shuffled !== false ? null : 'none').on('click', e => { baseOn = !baseOn; paintBase(true); e.currentTarget.blur(); });
+    // one switch per account whose predicted steps this figure can draw
+    const accounts = [['brownian', 'Brownian'], ['levy', 'Lévy'], ['search', 'structured search']].filter(d => key === 'd' && rowsOn.includes(d[0]) && (F.scen[F.order[0]].base || {})[d[0]]);
+    if (o.walkers) obtn = ctl.selectAll('button.acct').data(accounts).join('button').attr('class', 'acct').attr('type', 'button').attr('title', d => 'Show or hide what this account predicts').text(d => d[1])
+      .on('click', (e, d) => { if (ovl.has(d[0])) ovl.delete(d[0]); else ovl.add(d[0]); paintBase(true); e.currentTarget.blur(); });
     const btn = ctl.append('button').attr('type', 'button').attr('title', 'On log–log axes a power law is a straight line').text('log–log')
       .on('click', e => { log = !log; axes(true); paintBase(true); e.currentTarget.blur(); });
     axes(false);
     return { update(s, info) {
       if (!!s.baseline !== baseOn) { baseOn = !!s.baseline; paintBase(!info.first); }
+      const want = new Set(s.overlays || [].concat(s.walkers ? ['brownian', 'levy'] : [], s.search ? ['search'] : []));
+      if (want.size !== ovl.size || [...want].some(k => !ovl.has(k)) || info.first) { ovl = want; paintBase(!info.first); }
       if (('log' in s) && s.log !== state.log) { log = !!s.log; axes(!info.first); paintBase(!info.first); }
       state = s; const k = s.show ?? panels.length;
       panels.forEach((P, i) => { P.g.interrupt().transition().duration(info.first ? 0 : T).style('opacity', i < k ? 1 : 0); P.g.style('pointer-events', i < k ? null : 'none'); });
@@ -1152,6 +1203,48 @@
    * A third panel (window.RT, ratings/analyze_rt.py): thinking time against the distance of the jump.
  * state: value (left panel), odds (middle panel), time (third panel), full (the full-dataset overlay)
    * ===================================================================================== */
+  /* =====================================================================================
+   * lagmodel — does the pull toward similar options come from the LAST option only, or also
+   * from the ones before it? (window.LAGS, data/ratings/analyze_lags.py.) One column per
+   * "similar to …"; the odds that an option comes next per SD of that similarity.
+   * state: alone (each similarity fitted on its own), joint (fitted together with the last option)
+   * ===================================================================================== */
+  Deck.chart('lagmodel', (el, o, api) => {
+    const Lg = window.LAGS, { svg, W, H } = makeSvg(el);
+    if (!Lg) { svg.append('text').attr('x', 20).attr('y', 30).text('lags.js not loaded'); return { update() {} }; }
+    const model = t => Lg.models.find(M => M.terms.join() === t.join()), ORANGE = '#c9603f', GREY = '#8a8a8a';
+    const cols = [{ k: 'last', name: 'the last option' }, { k: 'back2', name: 'the option 2 back' }, { k: 'back3', name: 'the option 3 back' }, { k: 'earlier', name: 'all earlier options' }]
+      .map(c => Object.assign(c, { alone: model(['value', c.k]).odds[c.k], joint: c.k === 'last' ? null : model(['value', 'last', c.k]).odds[c.k] }));
+    const m = { l: 96, r: 30, t: 54, b: 92 }, x = d3.scaleBand(cols.map(c => c.k), [m.l, W - m.r]).paddingInner(0.1), y = d3.scaleLinear([0.8, 1.65], [H - m.b, m.t]), bw = x.bandwidth();
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'none').attr('stroke', css('--chart-frame'));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([0.8, 1, 1.2, 1.4, 1.6]).tickFormat(v => '×' + v.toFixed(1)).tickSize(4).tickPadding(6)).call(axisText, 17);
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(1)).attr('y2', y(1)).attr('stroke', '#333').attr('stroke-width', 1.2).attr('stroke-dasharray', '5 4');
+    svg.append('text').attr('x', m.l + 10).attr('y', y(1) + 20).attr('font-size', 15).style('fill', css('--muted')).text('×1.0 = no pull');
+    svg.append('text').attr('transform', `translate(26,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').attr('font-size', 20).text('Odds of coming next, per SD');
+    svg.append('text').attr('x', m.l).attr('y', 30).attr('font-size', 21).attr('font-weight', 600).text('How much more likely is an option to come next if it is similar to…');
+    cols.forEach(c => { svg.append('text').attr('x', x(c.k) + bw / 2).attr('y', H - m.b + 32).attr('text-anchor', 'middle').attr('font-size', 20).attr('font-weight', 600).text('…' + c.name); });
+    svg.append('text').attr('x', W - m.r).attr('y', H - 8).attr('text-anchor', 'end').attr('font-size', 14).style('fill', css('--muted'))
+      .text(`Which remaining option comes next, with value in every model · ${Lg.people} participant-scenarios, ${Lg.steps.toLocaleString()} steps · 95% CI, bootstrap over people`);
+    const mark = (g, d, cx, col, solid, label) => {
+      g.append('line').attr('x1', cx).attr('x2', cx).attr('y1', y(d[1])).attr('y2', y(d[2])).attr('stroke', col).attr('stroke-width', 3);
+      g.append('circle').attr('cx', cx).attr('cy', y(d[0])).attr('r', 10).attr('fill', solid ? col : '#fff').attr('stroke', col).attr('stroke-width', 3);
+      g.append('text').attr('x', cx).attr('y', y(d[2]) - 12).attr('text-anchor', 'middle').attr('font-size', 21).attr('font-weight', 700).style('fill', col).text('×' + d[0].toFixed(2));
+      g.append('rect').attr('x', cx - 46).attr('y', m.t).attr('width', 92).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+        .on('mousemove', e => api.tip.show(e, `<b>${label}</b><br>×${d[0].toFixed(2)} <span class="k">[${d[1].toFixed(2)}, ${d[2].toFixed(2)}]</span>`)).on('mouseleave', api.tip.hide);
+    };
+    const gA = svg.append('g').style('opacity', 0), gJ = svg.append('g').style('opacity', 0);
+    cols.forEach(c => {
+      const cx = x(c.k) + bw / 2;
+      if (c.k === 'last') mark(gA, c.alone, cx, ORANGE, true, 'Similar to the last option');
+      else { mark(gA, c.alone, cx - 52, GREY, false, 'Similar to ' + c.name + ', on its own'); mark(gJ, c.joint, cx + 52, ORANGE, true, 'Similar to ' + c.name + ', once the last option is accounted for'); }
+    });
+    const key = svg.append('g').attr('transform', `translate(${x('back2') + 8},${m.t + 26})`);
+    const kA = key.append('g').style('opacity', 0), kJ = key.append('g').attr('transform', 'translate(0,30)').style('opacity', 0);
+    kA.append('circle').attr('r', 8).attr('fill', '#fff').attr('stroke', GREY).attr('stroke-width', 3); kA.append('text').attr('x', 18).attr('y', 6).attr('font-size', 18).text('on its own');
+    kJ.append('circle').attr('r', 8).attr('fill', ORANGE).attr('stroke', ORANGE).attr('stroke-width', 3); kJ.append('text').attr('x', 18).attr('y', 6).attr('font-size', 18).text('once the last option is accounted for');
+    return { update(s, info) { const t = info.first ? 0 : T; show(gA, !!s.alone, t); show(kA, !!s.alone, t); show(gJ, !!s.joint, t); show(kJ, !!s.joint, t); } };
+  });
+
   Deck.chart('ordermodel', (el, o, api) => {
     const O = window.ORDER_HUMAN, A = window.ORDER, { svg, W, H } = makeSvg(el);
     if (!O || !A) { svg.append('text').attr('x', 20).attr('y', 30).text('order_human.js / order.js not loaded'); return { update() {} }; }
@@ -1232,7 +1325,6 @@
     const pc = v => Math.round(100 * v) + '%';
     R.append('text').attr('x', rx1 - 8).attr('y', y1 + 20).attr('text-anchor', 'end').attr('font-size', 13).style('fill', css('--muted')).text(`one model · ${O.logit.n.toLocaleString()} steps · 95%`);
     const note = R.append('text').attr('x', (rx0 + rx1) / 2).attr('y', y0 + 70).attr('text-anchor', 'middle').attr('font-size', 14).style('fill', css('--muted'));
-    const foot = svg.append('text').attr('x', W - 4).attr('y', H - 6).attr('text-anchor', 'end').attr('font-size', 12.5).style('fill', '#999');
     let wasFull = false;
     return { update(s, info) {
       const t = info.first ? 0 : T * 1.4, f = !!s.full;
@@ -1242,8 +1334,6 @@
       Tm.transition().duration(t).style('opacity', s.time ? 1 : 0); Tm.style('pointer-events', s.time ? null : 'none');
       LA.transition().duration(t).style('opacity', f ? 1 : 0); RA.transition().duration(t).style('opacity', f ? 1 : 0);
       note.attr('font-size', 13).text(f ? `○ every option, Sonnet’s ratings (${A.logit.n.toLocaleString()} steps)` : `right ${pc(O.hit.both)} of the time (chance ${pc(O.hit.chance)})`);
-      foot.text('value = mean probability, morality and normality (0–100), rated by the participant who generated the option · similarity and distance = cosine, sentence embeddings'
-        + (f ? ` · Sonnet vs participants r = ${A.validation.value.r.toFixed(2)}` : ''));
     } };
   });
 
