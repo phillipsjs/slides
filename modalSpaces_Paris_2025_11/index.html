@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>How we map the space of possibilities — Jonathan Phillips</title>
+<link rel="stylesheet" href="../vendor/reveal/reset.css">
+<link rel="stylesheet" href="../vendor/reveal/reveal.css">
+<link rel="stylesheet" href="../shared/theme.css">
+<style>
+  /* things only this talk needs */
+  .tag { position: absolute; border: 1px dashed #bbb; color: #8a8a8a; background: #fff; padding: 3px 6px; text-align: center;
+         font-size: calc(16 * var(--pt)); line-height: 1.1; }
+  .formula { text-align: center; font-size: calc(18 * var(--pt)); }
+  .probe { text-align: right; font-size: calc(18 * var(--pt)); color: #9a9a9a; white-space: nowrap; }
+  .probe.accent { color: var(--accent); }
+  .decides { font-size: calc(22.3 * var(--pt)); color: var(--soft); }
+  .decides ul { font-size: calc(19.1 * var(--pt)); margin: 26px 0 34px 48px; }
+  .decides ul > li { margin-top: 3px; }
+  .dim { opacity: .2; }
+  .lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .lines line { stroke: #000; stroke-width: 1; }
+  .lines line.op { stroke-width: 2.5; }
+  .stat { position: absolute; right: 0.6%; bottom: 1.2%; font-family: var(--font-mono); font-size: calc(18 * var(--pt)); }
+  .triad h2, .six h2 { position: absolute; left: 0; width: 100%; text-align: center; font-size: calc(41.6 * var(--pt)); }
+  .triad h2 { top: 2.4%; } .six h2 { top: 4.6%; }
+  .triad .bubble, .six .bubble { width: 245px; height: 245px; }
+  .two-stage { position: absolute; inset: 0; }
+  .two-stage text { font-family: var(--font-diagram); fill: #000; }
+  .two-stage .lbl { font-size: 21.5px; font-weight: 700; }
+  .two-stage .item { font-size: 21px; }
+  .two-stage .math { font-family: var(--font-math); font-style: italic; font-size: 24px; }
+  .two-stage .math.small { font-style: normal; font-size: 23px; }
+  .two-stage .math.big { font-style: normal; font-size: 32px; }
+  .ts-title { position: absolute; left: 17.6%; top: 3.3%; width: 60.6%; text-align: center; font-family: var(--font-diagram);
+              font-weight: 700; font-size: calc(32 * var(--pt)); color: var(--diagram-red); }
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- 1 -->
+<section class="title-slide">
+  <div class="crop" style="left:87%;top:2.3%;width:12.4%;height:21.3%;--l:24.48;--r:18.88;--b:27.754"><img src="img/dartmouth.png" alt="Dartmouth"></div>
+  <img class="fit" src="img/phillab.gif" alt="Phil Lab" style="left:0.1%;top:52.7%;width:26.6%;height:47.2%">
+  <h1 style="font-size:calc(44 * var(--pt));line-height:1.08;flex-direction:column;align-items:center;justify-content:flex-end;top:9%;height:41%"><span style="white-space:nowrap">How we map the space of possibilities</span><span style="display:block;font-size:calc(25 * var(--pt));line-height:1.2;margin-top:18px;color:var(--soft)">flexibility and limits in how minds represent options</span></h1>
+  <p class="byline" style="top:58%">Jonathan Phillips</p>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2 class="title">Seeing it for yourself:</h2>
+  <div class="body" style="padding-top:48px">
+    <p class="fragment soft">Daniel is the ring bearer at his sister’s wedding. 10 minutes into the ceremony, he reaches into his pocket, but the ring isn’t there. He realizes he left it on the seat next to him in the taxi.</p>
+    <p class="fragment" style="margin-top:1.8em">Daniel decides to blame it on the maid of honor.</p>
+    <p class="fragment soft" style="margin-top:1.8em">Did Daniel have to blame it on the maid of honor?</p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="agenda">
+  <h2 class="title">What we want to measure:</h2>
+  <div class="bubble fragment" data-fragment-index="2">contextual<br>modal<br>spaces</div>
+  <ul class="list" style="width:53.8%">
+    <li class="fragment" data-fragment-index="0">The set of possibilities represented as available in a given context</li>
+    <li class="fragment" data-fragment-index="1">I will call this a representation of <i>contextual modal space</i></li>
+    <li class="fragment" data-fragment-index="2">And I’ll show one way of measuring it</li>
+  </ul>
+</section>
+
+<!-- 4 -->
+<section class="agenda">
+  <h2 class="title">The agenda generally</h2>
+  <div class="bubble">contextual<br>modal<br>spaces</div>
+  <ol class="list">
+    <li class="fragment">Are constrained by norms</li>
+    <li class="fragment">Are recruited by high-level cognition</li>
+    <li class="fragment">Play a general-purpose role</li>
+    <li class="fragment">Are flexible and context-sensitive</li>
+    <li class="fragment">Are probably represented distributionally</li>
+  </ol>
+</section>
+
+<!-- 5 -->
+<section class="agenda">
+  <h2 class="title">The agenda today</h2>
+  <div class="bubble">contextual<br>modal<br>spaces</div>
+  <ol class="list short">
+    <li class="fragment">Are constrained by norms</li>
+    <li class="fragment">Are recruited by high-level cognition</li>
+    <li class="fragment">Play a general-purpose role</li>
+  </ol>
+</section>
+
+<!-- ===== the semantic space of options and people's trajectories through it (moved from foraging.html) ===== -->
+<!-- F4 -->
+<section class="section">
+  <h2>Take a look at what the space of options looks like…</h2>
+</section>
+
+<!-- F4 live: the space of options for Heinz (was semantic_clusters_1.html) -->
+<section>
+  <div class="fig abs" data-fig="forage-space-heinz" style="--x:0.8;--y:1.2;--w:66;--h:97.6"></div>
+  <div class="abs tb" style="--x:68;--y:3;--w:31;z-index:16">
+    <div data-scenario-menu></div>
+    <p data-scenario-text class="soft" style="font-size:calc(12.5 * var(--pt));margin-top:8px"></p>
+    <div class="key" data-embed-legend style="margin-top:14px"></div>
+  </div>
+  <div class="abs tb" style="--x:68;--y:86.5;--w:31;z-index:16"><div data-embed-paths></div></div>
+  <span class="fragment step-only" data-fragment-index="0"></span>
+</section>
+
+<!-- F7 -->
+<section class="section">
+  <h2>Consider some trajectories through the space of possible options…</h2>
+</section>
+
+<!-- F7 live: participants' paths for Heinz (was participant_trajectories_1.html) -->
+<section>
+  <div class="fig abs" data-fig="forage-paths-heinz" style="--x:0.8;--y:1.2;--w:66;--h:97.6"></div>
+  <div class="abs tb" style="--x:68;--y:3;--w:31;z-index:16">
+    <div data-scenario-menu></div>
+    <p data-scenario-text class="soft" style="font-size:calc(12.5 * var(--pt));margin-top:8px"></p>
+    <div class="key" data-embed-legend style="margin-top:14px"></div>
+  </div>
+  <div class="abs tb" style="--x:68;--y:86.5;--w:31;z-index:16"><div data-embed-paths></div></div>
+  <span class="fragment step-only" data-fragment-index="0"></span>
+</section>
+
+<!-- F8 -->
+<section>
+  <h2 class="title" style="font-size:calc(40 * var(--pt))">There’s nothing special about that one case. Here’s another:</h2>
+  <div class="body" style="font-size:calc(26 * var(--pt))">
+    <p>Brad and some friends are hiking through the mountains in the Canadian wilderness. A couple of days into their hike, Brad realizes that they are lost. He knows that a rescue crew could arrive before long, but it is extremely cold and they don't have much food or water left. He also knows that they are 5 miles from an inhabited town.</p>
+  </div>
+</section>
+
+<!-- F9 -->
+<section class="section">
+  <h2 style="font-size:calc(54 * var(--pt))">Now consider the new space of possible options and how people navigate it</h2>
+</section>
+
+<!-- F9 live: Brad's space, then the paths (was semantic_clusters_6.html and participant_trajectories_6.html) -->
+<section>
+  <div class="fig abs" data-fig="forage-brad" style="--x:0.8;--y:1.2;--w:66;--h:97.6"></div>
+  <div class="abs tb" style="--x:68;--y:3;--w:31;z-index:16">
+    <div data-scenario-menu></div>
+    <p data-scenario-text class="soft" style="font-size:calc(12.5 * var(--pt));margin-top:8px"></p>
+    <div class="key" data-embed-legend style="margin-top:14px"></div>
+  </div>
+  <div class="abs tb" style="--x:68;--y:86.5;--w:31;z-index:16"><div data-embed-paths></div></div>
+  <span class="fragment step-only" data-fragment-index="0"></span>
+  <span class="fragment step-only" data-fragment-index="1"></span>
+</section>
+<!-- ===== end of the semantic-space slides ===== -->
+
+<!-- 6 -->
+<section>
+  <h2 class="title" style="font-size:calc(40 * var(--pt))">A method: sampling possibility spaces:</h2>
+  <div class="body left">
+    <p>A context:</p>
+    <ul><li class="soft">Daniel is the ring bearer at his sister’s wedding. 10 minutes into the ceremony, he reaches into his pocket, but the ring isn’t there. He realizes he left it on the seat next to him in the taxi.</li></ul>
+  </div>
+  <p class="abs prompt fragment" data-fragment-index="0" style="--x:53.3;--y:27.4;--w:42">In this situation, what are some things you believe Daniel could do?</p>
+  <div class="answers fragment" data-fragment-index="1">
+    <div><span class="fragment" data-fragment-index="2">Borrow a ring</span></div>
+    <div><span class="fragment" data-fragment-index="3">Call the cab company</span></div>
+    <div><span class="fragment" data-fragment-index="4">Tell his sister about the problem</span></div>
+    <div><span class="fragment" data-fragment-index="5">Pretend he has it until the last minute</span></div>
+    <div><span class="fragment" data-fragment-index="6">Fake a heart attack</span></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section>
+  <h2 class="title" style="font-size:calc(41 * var(--pt))">A few relevant dimensions of the space of possible options</h2>
+  <div class="body spaced" style="font-size:calc(25 * var(--pt))">
+    <p class="fragment">One of the things you considered was: <b>Tell his sister about the problem</b></p>
+    <ul class="spaced-list">
+      <li class="fragment">How probable is it that Daniel will do that thing?</li>
+      <li class="fragment" style="margin-top:1.5em">How morally acceptable would it be for Daniel to do that thing?</li>
+      <li class="fragment" style="margin-top:1.5em">How normal would it be if Daniel did that thing?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="section">
+  <h2 class="center vmiddle" style="font-size:calc(47 * var(--pt))">One way of viewing the resulting possibility space</h2>
+</section>
+
+<!-- new: the option space in 3D, live (was the Plotly page secnario13_5.html) -->
+<section>
+  <div class="abs tb" style="--x:2.6;--y:6;--w:33.5;z-index:16">
+    <div data-scenario-menu></div>
+    <p data-scenario-text class="soft" style="font-size:calc(20 * var(--pt));margin-top:22px"></p>
+  </div>
+  <div class="abs tb" style="--x:2.6;--y:89;--w:36;z-index:16"><div data-generation-chips></div></div>
+  <div class="fig abs" data-fig="option-space-3d" style="--x:36;--y:0;--w:64;--h:100"></div>
+</section>
+
+<!-- 9 -->
+<section>
+  <div class="fig abs" data-fig="generation" style="--x:6.1;--y:0.5;--w:87.9;--h:99"></div>
+  <div class="fragment" data-fragment-index="0">
+    <div class="tag" style="left:0.6%;top:75.4%">All that<br>is good</div>
+    <svg class="lines"><line x1="62" y1="598" x2="126" y2="632" style="stroke:#bbb;stroke-dasharray:3 3"/></svg>
+  </div>
+  <span class="fragment step-only" data-fragment-index="1"></span>
+</section>
+
+<!-- 10 -->
+<section class="section">
+  <h2 class="center">What would an abstract representation of the value of these options look like?</h2>
+</section>
+
+<!-- 11 -->
+<section>
+  <div class="fig abs" data-fig="space-daniel" style="--x:8;--y:1.9;--w:75.2;--h:98.1"></div>
+  <p class="abs center soft s30" style="--x:17.2;--y:16.5;--w:65.6">Daniel is the ring bearer at his sister’s wedding. 10 minutes into the ceremony, he reaches into his pocket, but the ring isn’t there. He realizes he left it on the seat next to him in the taxi.</p>
+  <div class="fragment">
+    <div class="tag" style="left:1.1%;top:81.1%">All that<br>is good</div>
+    <div class="tag" style="left:84%;top:81.1%">All that<br>is bad</div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section>
+  <div class="fig abs" data-fig="space-heinz" style="--x:8;--y:2.1;--w:78.9;--h:97.9"></div>
+  <p class="abs center s24" style="--x:15.7;--y:8.6;--w:68.7">Heinz’s wife has recently fallen ill and needs an expensive medication that is not covered by her medical insurance. They don’t have the money needed to purchase the expensive prescription, but they know that it’s vital for her to have it if she is going to recover</p>
+  <div class="fragment">
+    <div class="tag" style="left:0.3%;top:81.1%">All that<br>is good</div>
+    <div class="tag" style="left:87.4%;top:81.1%">All that<br>is bad</div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section>
+  <div class="abs s50" style="--x:3.5;--y:6;--w:43.4">Marginalizing across all 18 contexts:</div>
+  <div class="bubble" style="left:513px;top:21px;width:679px;height:679px;overflow:hidden">
+    <div class="fig" data-fig="space-all" style="left:0;top:0;width:679px;height:679px"></div>
+    <span style="position:relative">contextual<br>possibility<br>space</span>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="agenda">
+  <h2 class="title">The agenda</h2>
+  <div class="bubble">contextual<br>modal<br>spaces</div>
+  <ol class="list short">
+    <li class="done">Are constrained by norms</li>
+    <li>Are recruited by high-level cognition</li>
+    <li>Play a general-purpose role</li>
+  </ol>
+</section>
+
+<!-- 15 -->
+<section class="section">
+  <h2 style="height:55.1%;font-size:calc(54 * var(--pt))">Can we show this kind of representation of contextual possibility space is recruited in high-level cognition?</h2>
+</section>
+
+<!-- 16 -->
+<section class="photo">
+  <img class="bleed" src="img/force.gif" alt="">
+  <!-- the caption "Example: Judgments of force" is part of the image itself -->
+</section>
+
+<!-- 17 -->
+<section>
+  <h2 class="title">Samples from possibility space:</h2>
+  <div class="body left"><p class="soft">Daniel is the ring bearer at his sister’s wedding. 10 minutes into the ceremony, he reaches into his pocket, but the ring isn’t there. He realizes he left it on the seat next to him in the taxi.</p></div>
+  <p class="abs prompt" style="--x:53.3;--y:27.4;--w:42">In this situation, what are some things you believe Daniel could do?</p>
+  <div class="answers">
+    <div>Borrow a ring</div><div>Call the cab company</div><div>Tell his sister about the problem</div>
+    <div>Pretend he has it until the last minute</div><div>Fake a heart attack</div>
+  </div>
+</section>
+
+<!-- 18 -->
+<section>
+  <h2 class="title">New participants:</h2>
+  <div class="body left"><p class="soft fragment">Daniel is the ring bearer at his sister’s wedding. 10 minutes into the ceremony, he reaches into his pocket, but the ring isn’t there. He realizes he left it on the seat next to him in the taxi.</p></div>
+  <div class="body right decides">
+    <p class="fragment">Daniel decides to [a<sub>a</sub>]:</p>
+    <ul>
+      <li class="fragment">Call the taxi company</li>
+      <li class="fragment">Borrow their mom’s wedding ring</li>
+      <li class="fragment">Tell his sister as soon as possible</li>
+      <li class="fragment">Blame it on the maid of honor</li>
+      <li class="fragment">Run away</li>
+      <li class="fragment">Steal someone else’s ring</li>
+    </ul>
+    <p class="fragment">How much do you agree:<br>“Daniel had to [a<sub>a</sub>]”</p>
+  </div>
+</section>
+
+<!-- 19 -->
+<section>
+  <div class="abs" style="--x:1.6;--y:3.6;--w:45;font-size:calc(29 * var(--pt))">Situating actual actions in <b>contextual</b> possibility space</div>
+  <div class="fig abs" data-fig="situate" style="--x:45.6;--y:0;--w:54.4;--h:100"></div>
+  <span class="fragment step-only" data-fragment-index="0"></span>
+  <span class="fragment step-only" data-fragment-index="1"></span>
+  <div class="fragment" data-fragment-index="2">
+    <div class="fig abs" data-fig="situate-all" style="--x:0.8;--y:34.7;--w:44.5;--h:54"></div>
+    <p class="abs center s18" style="--x:16.2;--y:41;--w:17.3">All 18<br>scenarios</p>
+  </div>
+</section>
+
+<!-- 20 -->
+<section>
+  <div class="abs tb" style="--x:3.1;--y:6.6;--w:42.8;font-size:calc(37.4 * var(--pt))">Measuring contextual modal distance</div>
+  <div class="fig abs" data-fig="distance-run" style="--x:45.6;--y:0;--w:54.4;--h:100"></div>
+  <p class="abs formula fragment" data-fragment-index="0" style="--x:2.1;--y:42.4;--w:43.8">Modal distance : P(<i>V</i> (a<sub>s</sub> ∈ PS<sub>c</sub>) &gt; <i>V</i> (a<sub>a</sub>))</p>
+  <p class="abs probe fragment" data-fragment-index="1" style="--x:0;--y:62.6;--w:43.8"><i>V</i> (recheck his pockets just in case) = 0</p>
+  <p class="abs probe fragment" data-fragment-index="2" style="--x:0;--y:67.7;--w:41.1"><i>V</i> (hand his sister his own ring) = 32</p>
+  <p class="abs probe accent fragment" data-fragment-index="3" style="--x:0;--y:72.6;--w:46.4"><i>V</i> (panic and alert everyone he lost the ring) = 95</p>
+  <p class="abs formula fragment" data-fragment-index="4" style="--x:2.1;--y:84;--w:43.8">Modal distance(<span class="accent">run away</span>) = <span data-modal-distance="13:run away"></span></p>
+</section>
+
+<!-- 21 -->
+<section>
+  <div class="abs tb" style="--x:3.1;--y:6.6;--w:42.8;font-size:calc(37.4 * var(--pt))">Measuring contextual modal distance</div>
+  <div class="fig abs" data-fig="distance-run-shaded" style="--x:45.6;--y:0;--w:54.4;--h:100"></div>
+  <p class="abs formula fragment" style="--x:2.1;--y:42.4;--w:43.8">Modal distance : P(<i>V</i> (a<sub>s</sub> ∈ PS<sub>c</sub>) &gt; <i>V</i> (a<sub>a</sub>))</p>
+</section>
+
+<!-- 22 -->
+<section>
+  <div class="abs tb" style="--x:3.1;--y:6.6;--w:42.8;font-size:calc(37.4 * var(--pt))">Measuring contextual modal distance</div>
+  <div class="fig abs" data-fig="distance-taxi" style="--x:45.6;--y:0;--w:54.4;--h:100"></div>
+  <p class="abs formula fragment" style="--x:2.1;--y:42.4;--w:43.8">Modal distance : P(<i>V</i> (a<sub>s</sub> ∈ PS<sub>c</sub>) &gt; <i>V</i> (a<sub>a</sub>))</p>
+</section>
+
+<!-- 23 -->
+<section>
+  <div class="abs tb" style="--x:3.1;--y:6.6;--w:42.8;font-size:calc(37.4 * var(--pt))">Measuring contextual modal distance</div>
+  <div class="fig abs" data-fig="distance-taxi-shaded" style="--x:45.6;--y:0;--w:54.4;--h:100"></div>
+  <p class="abs center boxed fragment" data-fragment-index="0" style="--x:2;--y:68;--w:43.8;font-size:calc(17.5 * var(--pt))">The basic idea: contextual modal distance is a function of both the value of the actual action and the value of the alternative options. Options that are worse relative to the alternative available options will have a higher modal distance</p>
+  <p class="abs formula fragment" data-fragment-index="1" style="--x:2.1;--y:42.4;--w:43.8">Modal distance : P(<i>V</i> (a<sub>s</sub> ∈ PS<sub>c</sub>) &gt; <i>V</i> (a<sub>a</sub>))</p>
+</section>
+
+<!-- 24 -->
+<section>
+  <h2 class="title" style="font-size:calc(41 * var(--pt))">Are people using something like this when making judgments of force?</h2>
+  <div class="body left"><p class="soft">Daniel is the ring bearer at his sister’s wedding. 10 minutes into the ceremony, he reaches into his pocket, but the ring isn’t there. He realizes he left it on the seat next to him in the taxi.</p></div>
+  <div class="body right decides">
+    <p>Daniel decides to [a<sub>a</sub>]:</p>
+    <ul><li>Call the taxi company</li><li>Borrow their mom’s wedding ring</li><li>Tell his sister as soon as possible</li><li>Blame it on the maid of honor</li><li>Run away</li><li>Steal someone else’s ring</li></ul>
+    <p>How much do you agree:<br>“Daniel had to [a<sub>a</sub>]”</p>
+  </div>
+</section>
+
+<!-- 25 -->
+<section>
+  <div class="fragment" data-fragment-index="0">
+    <div class="fig abs" data-fig="force-facets" style="--x:8.5;--y:0.6;--w:82;--h:43.6"></div>
+  </div>
+  <span class="fragment step-only" data-fragment-index="1"></span>
+  <span class="fragment step-only" data-fragment-index="2"></span>
+  <span class="fragment step-only" data-fragment-index="3"></span>
+  <span class="fragment step-only" data-fragment-index="4"></span>
+  <span class="fragment step-only" data-fragment-index="5"></span>
+  <p class="abs formula" style="--x:30.6;--y:45.6;--w:43.8">Modal distance : P(<i>V</i> (a<sub>s</sub>) &gt; <i>V</i> (a<sub>a</sub>))</p>
+  <div class="fig abs" data-fig="distance-bars" style="--x:8.5;--y:51.5;--w:82;--h:48.5"></div>
+</section>
+
+<!-- 26 -->
+<section>
+  <div class="fig abs" data-fig="force-all" style="--x:6.4;--y:1;--w:88;--h:98"></div>
+  <span class="fragment step-only"></span>
+</section>
+
+<!-- 27 -->
+<section>
+  <h2 class="title">Interim summary:</h2>
+  <div class="body"><p>We can empirically measure what the abstract representation of the space of possible options looks like and show that people seem to be using it to make high-level judgments, like whether an agent was forced to do a given action.</p></div>
+</section>
+
+<!-- 28 -->
+<section class="agenda">
+  <h2 class="title">The agenda</h2>
+  <div class="bubble">contextual<br>modal<br>spaces</div>
+  <ol class="list short">
+    <li class="done">Are constrained by norms</li>
+    <li class="done">Are recruited by high-level cognition</li>
+    <li>Play a general-purpose role</li>
+  </ol>
+</section>
+
+<!-- 29 -->
+<section class="section">
+  <h2>Let’s try decision-making</h2>
+  <div class="sub" style="font-size:calc(22 * var(--pt));top:70.5%">
+    <p class="fragment">Open-ended decisions require option generation.</p>
+    <p class="fragment">Do contextual modal spaces provide us with an empirical measure of the set of possible options reasoned over during decision-making?</p>
+  </div>
+</section>
+
+<!-- 30 -->
+<section>
+  <div class="ts-title fragment" data-fragment-index="3">Two-stage model of decision-making</div>
+  <div class="two-stage" data-spec='{"head":["All Candidates","(Bandit arms)"],"items":["Pizza","Fish","Pasta","Tacos","Etc."],"set":"{Tacos, Kebabs, Salad}","chosen":"{Tacos}","build":{"chosen":0,"set":1,"choose":2,"frame":3,"items":4,"construct":5}}'></div>
+  <p class="abs center middle" style="--x:21.4;--y:60.5;--w:76.7;--h:31.8">How do we ever decide what to eat for dinner?</p>
+  <p class="abs s18 fragment" data-fragment-index="3" style="--x:60.6;--y:94.6;--w:39.2;text-align:right">Morris, Phillips, Huang, &amp; Cushman, 2021</p>
+</section>
+
+<!-- 31 -->
+<section>
+  <div class="ts-title">Two-stage model of decision-making</div>
+  <div class="two-stage" data-spec='{"wide":true,"head":["Action Categories","in Contextual","Modal Space"],"items":["Tell bride","Call taxi","Borrow ring","Lie","Panic."],"set":"{Tell bride, Lie, Run away}","chosen":"{Tell bride}","build":{"frame":0,"items":0,"set":1,"construct":1,"chosen":2,"choose":2}}'></div>
+  <p class="abs middle" style="--x:21.4;--y:60.5;--w:76.7;--h:31.8;font-size:calc(27.5 * var(--pt))">Can we predict the probability of each kind of action being chosen by combining contextual modal spaces with two-stage decision-making models?</p>
+</section>
+
+<!-- 32 -->
+<section>
+  <div class="ts-title">Two-stage model of decision-making</div>
+  <div class="two-stage" data-spec='{"wide":true,"head":["Action Categories","in Contextual","Modal Space"],"items":["Tell bride","Call taxi","Borrow ring","Lie","Panic."],"set":"{Tell bride, Lie, Run away}","chosen":"{Tell bride}","build":{}}'></div>
+  <ul class="abs middle" style="--x:21.4;--y:60.5;--w:78.6;--h:39.5"><li class="fragment">We simulated agents making decisions using this two-stage model, where the consideration set was sampled from contextual modal space</li></ul>
+</section>
+
+<!-- 33 -->
+<section>
+  <h2 class="title">Model</h2>
+  <div class="body top" style="top:27.3%;height:71%;padding-top:10px;line-height:.98;font-size:calc(23.1 * var(--pt))">
+    <ul>
+      <li class="fragment">Simulated 10,000 agents using a two-stage decision making process</li>
+    </ul>
+    <ul style="margin:5px 0 0 48px;font-size:calc(19.8 * var(--pt))">
+      <li class="fragment">Each artificial agent sampled a small consideration set of options from contextual modal space (generated by prior participants)</li>
+      <li class="fragment" style="margin-top:5px">And then selected the option from the consideration set that had the highest value</li>
+      <li class="fragment" style="margin-top:5px">We average across these 10,000 agents to get assign each action category a probability of being chosen if participants are sampling from contextual modal spaces when making decisions</li>
+    </ul>
+    <ul style="margin-top:1.3em">
+      <li class="fragment">We also collected data from a new group of participants asking them to simply make a decision about what they would do in the different open-ended decision contexts,</li>
+      <li class="fragment" style="margin-top:1.3em">All decisions were coded into the same set of action categories for comparison</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 34 -->
+<section>
+  <div class="fig abs" data-fig="decision" style="--x:10;--y:1;--w:80;--h:98"></div>
+  <span class="fragment step-only"></span>
+</section>
+
+<!-- 35 -->
+<section class="photo">
+  <img class="bleed" src="img/forest-fire.jpeg" alt="">
+  <div class="abs s60" style="--x:2.3;--y:6.4;--w:84">Next, consider causal judgments</div>
+  <div class="caption" style="left:28.9%;bottom:4.5%">What caused the forest fire?</div>
+</section>
+
+<!-- 36 -->
+<section>
+  <h2 class="title">Modeling causal selection</h2>
+  <div class="body" style="font-size:calc(23 * var(--pt))">
+    <ul>
+      <li class="fragment">Icard, Kominsky, Knobe (2017)</li>
+      <li class="fragment" style="margin-top:6px">Similar in key ways to Quillien &amp; Lucas (2022)</li>
+      <li class="fragment" style="margin-top:6px">Related to the proposal from Gerstenberg et al. (2021)</li>
+      <li class="fragment" style="margin-top:1.5em">For our purposes, the key thing is that all of these accounts of causal selection emphasize two key features:</li>
+    </ul>
+    <ol style="margin:5px 0 0 48px;font-size:calc(19.5 * var(--pt))">
+      <li class="fragment">The availability of <b>alternative events</b> (e′ : e′ ≠ e),</li>
+      <li class="fragment" style="margin-top:5px">The extent to which the actual event was counterfactually necessary <b>for the outcome</b> P(¬o|do(¬e))</li>
+    </ol>
+    <ul style="margin-top:1.5em">
+      <li class="fragment">Here, we just want to ask we can use the same modal distance measure (from before) to estimate (1), and then combine that with judgments of (2) to predict causal judgments.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 37 -->
+<section>
+  <h2 class="title" style="font-size:calc(41 * var(--pt))">Can we show that modal spaces also play in causal reasoning?</h2>
+  <div class="body left top" style="top:27.6%"><p class="soft">Daniel is the ring bearer at his sister’s wedding. 10 minutes into the ceremony, he reaches into his pocket, but the ring isn’t there. He realizes he left it on the seat next to him in the taxi.</p></div>
+  <div class="body right top decides fragment" style="top:27.6%">
+    <p>Daniel decides to [a<sub>a</sub>]:</p>
+    <ul><li>Call the taxi company</li><li>Borrow their mom’s wedding ring</li><li>Tell his sister as soon as possible</li><li>Blame it on the maid of honor</li><li>Run away</li><li>Steal someone else’s ring</li></ul>
+    <p style="color:#000">When his sister finds out her ring is missing, she is disappointed and decides to cancel the wedding.</p>
+  </div>
+</section>
+
+<!-- 38 -->
+<section>
+  <h2 class="title">New participants:</h2>
+  <div class="body spaced">
+    <div class="fragment">
+      <p>Some participants rated agreement with a causal statement:</p>
+      <ul style="margin:1.1em 0 0 48px;font-size:var(--body2-size)"><li><b>Daniel <i>caused</i> the wedding to be canceled.</b></li></ul>
+    </div>
+    <div class="fragment">
+      <p>Other participants rated agreement with question about counterfactual necessity:</p>
+      <ul style="margin:1.1em 0 0 48px;font-size:var(--body2-size)"><li><b>If Daniel hadn’t decided to [a<sub>a</sub>], the wedding wouldn’t have been canceled.</b></li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 39 -->
+<section>
+  <div class="fragment" data-fragment-index="3"><div class="fig abs" data-fig="necessity-strength" style="--x:7;--y:1.1;--w:86;--h:21"></div></div>
+  <p class="abs center s36 fragment" data-fragment-index="2" style="--x:50.3;--y:20.8;--w:3">=</p>
+  <div class="fragment" data-fragment-index="1"><div class="fig abs" data-fig="cf-necessity" style="--x:7;--y:28.2;--w:86;--h:21"></div></div>
+  <p class="abs center s36 fragment" data-fragment-index="0" style="--x:50.3;--y:49.4;--w:3">*</p>
+  <div class="fig abs" data-fig="distance-row" style="--x:7;--y:56.6;--w:86;--h:43.4"></div>
+  <span class="fragment step-only" data-fragment-index="4"></span><span class="fragment step-only" data-fragment-index="5"></span>
+  <span class="fragment step-only" data-fragment-index="6"></span><span class="fragment step-only" data-fragment-index="7"></span>
+  <span class="fragment step-only" data-fragment-index="8"></span><span class="fragment step-only" data-fragment-index="9"></span>
+</section>
+
+<!-- 40 -->
+<section>
+  <div class="fragment" data-fragment-index="0"><div class="fig abs" data-fig="causal-facets" style="--x:8.5;--y:2;--w:82;--h:50"></div></div>
+  <span class="fragment step-only" data-fragment-index="1"></span><span class="fragment step-only" data-fragment-index="2"></span>
+  <span class="fragment step-only" data-fragment-index="3"></span>
+  <div class="fig abs" data-fig="strength-bars" style="--x:8.5;--y:53.5;--w:82;--h:46.5"></div>
+</section>
+
+<!-- 41 -->
+<section>
+  <div class="fig abs" data-fig="causal-all" style="--x:6.5;--y:1;--w:88;--h:98"></div>
+  <span class="fragment step-only"></span>
+</section>
+
+<!-- 42 -->
+<section>
+  <div class="fig abs" data-fig="blame-all" style="--x:6.5;--y:1;--w:88;--h:98"></div>
+  <span class="fragment step-only"></span>
+</section>
+
+<!-- 43 -->
+<section class="agenda">
+  <h2 class="title">The agenda for today</h2>
+  <div class="bubble">contextual<br>modal<br>spaces</div>
+  <ol class="list short">
+    <li class="done">Are constrained by norms</li>
+    <li class="done">Are recruited by high-level cognition</li>
+    <li class="done">Play a general-purpose role</li>
+  </ol>
+</section>
+
+<!-- 44 -->
+<section class="agenda">
+  <h2 class="title">The agenda more generally</h2>
+  <div class="bubble">contextual<br>modal<br>spaces</div>
+  <ol class="list">
+    <li>Are constrained by norms</li>
+    <li>Are recruited by high-level cognition</li>
+    <li>Play a general-purpose role</li>
+    <li>Are flexible and context-sensitive</li>
+    <li>Are probably represented distributionally</li>
+  </ol>
+</section>
+
+<!-- 45 -->
+<section>
+  <div class="abs tb" style="--x:6.8;--y:38.5;--w:90;font-size:calc(50 * var(--pt))">
+    <p>that’s probably enough for now…</p><p style="margin-top:1.15em">thanks for listening!</p>
+  </div>
+  <p class="abs center s18" style="--x:44.5;--y:84.2;--w:32.8">Most of the credit goes Eli Hecht</p>
+  <img class="fit" src="img/eli-hecht.png" alt="Eli Hecht" style="left:81.6%;top:66.5%;width:17.9%;height:31.8%">
+</section>
+
+<!-- ======== backup: manipulating the possibility space ======== -->
+
+<!-- 46 -->
+<section class="section">
+  <h2>Manipulating possibility space</h2>
+  <div class="sub"><p>while holding the actual actions fixed</p></div>
+</section>
+
+<!-- 47 -->
+<section>
+  <h2 class="title">Changing the context</h2>
+  <div class="body top" style="left:2.9%;width:43.8%;top:27.4%">
+    <p><b>Old context:</b></p>
+    <p style="margin-top:8px">Heinz’s wife has recently fallen ill and needs an expensive medication that is not covered by her medical insurance. They don’t have the money needed to purchase the expensive prescription, but they know that it’s vital for her to have it if she is going to recover.</p>
+  </div>
+  <div class="body top fragment" style="left:50%;width:43.8%;top:27.4%">
+    <p><b>New context:</b></p>
+    <p style="margin-top:8px">Heinz’s <b><i>dog</i></b> has recently fallen ill and needs an expensive medication that is not covered by his insurance. He doesn’t have the money needed to purchase the expensive prescription, but he knows that it’s vital for her to have it if she is going to recover.</p>
+  </div>
+</section>
+
+<!-- 48 -->
+<section>
+  <h2 class="title">Changing the context</h2>
+  <div class="body top" style="left:2.9%;width:43.8%;top:27.4%">
+    <p><b>Old context:</b></p>
+    <p style="margin-top:1.3em">Daniel is the ring bearer at his sister’s wedding. 10 minutes into the ceremony, he reaches into his pocket but the ring isn’t there. He realizes he left it on the seat next to him in the taxi</p>
+  </div>
+  <div class="body top fragment" style="left:50%;width:43.8%;top:27.4%">
+    <p><b>New context:</b></p>
+    <p style="margin-top:1.3em">Daniel is the ring bearer at his sister’s wedding. <b><i>When he is asked to present the ring</i></b>, he reaches into his pocket but the ring isn’t there. He realizes he left it on the seat next to him in the taxi.</p>
+  </div>
+</section>
+
+<!-- 49 -->
+<section>
+  <h2 class="title">same actions; new participants:</h2>
+  <div class="body left"><p class="soft">Daniel is the ring bearer at his sister’s wedding. <b style="color:#000"><i>When he is asked to present the ring</i></b>, he reaches into his pocket, but the ring isn’t there. He realizes he left it on the seat next to him in the taxi.</p></div>
+  <div class="body right decides">
+    <p>Daniel decides to [a<sub>a</sub>]:</p>
+    <ul><li>Call the taxi company</li><li>Borrow their mom’s wedding ring</li><li>Tell his sister as soon as possible</li><li>Blame it on the maid of honor</li><li>Run away</li><li>Steal someone else’s ring</li></ul>
+    <p>How much do you agree:<br>“<b>Daniel had to [a<sub>a</sub>]”</b></p>
+  </div>
+</section>
+
+<!-- 50 -->
+<section>
+  <h2 class="title">Sampling shifted possibility space</h2>
+  <div class="body left"><p>Daniel is the ring bearer at his sister’s wedding. <b><i>When he is asked to present the ring</i></b>, he reaches into his pocket but the ring isn’t there. He realizes he left it on the seat next to him in the taxi.</p></div>
+  <div class="fragment">
+    <p class="abs prompt" style="--x:53.3;--y:27.4;--w:42">In this situation, what are some other things you believe Daniel could have done?</p>
+    <div class="answers"><div>???</div><div>???</div><div>???</div><div>???</div><div>???</div></div>
+  </div>
+</section>
+
+<!-- 51 -->
+<section>
+  <img class="fit" src="img/shifted-space.png" alt="Original and shifted modal space for Daniel" style="left:3.7%;top:2.9%;width:92.7%;height:94.2%">
+  <div class="cover fragment fade-out" style="left:14.1%;top:6.7%;width:79.2%;height:70.8%"></div>
+</section>
+
+<!-- 52 -->
+<section>
+  <img class="fit" src="img/shift-call-taxi.png" alt="Shifted and original modal distance: call taxi" style="left:4.6%;top:2.4%;width:40.2%;height:95.2%">
+  <img class="fit fragment" src="img/shift-steal-ring.png" alt="Shifted and original modal distance: steal ring" style="left:55.2%;top:2.4%;width:40.2%;height:95.2%">
+</section>
+
+<!-- 53 -->
+<section class="triad">
+  <h2>Our test for context-sensitivity</h2>
+  <svg class="lines"><line class="fragment" data-fragment-index="0" x1="399" y1="315" x2="534" y2="456"/><line class="fragment" data-fragment-index="1" x1="781" y1="315" x2="707" y2="456"/></svg>
+  <div class="bubble fragment" data-fragment-index="0" style="left:191px;top:107px"><span><b><i>shifted</i></b><br>modal<br>distance</span></div>
+  <div class="bubble fragment" data-fragment-index="1" style="left:746px;top:107px"><span>original<br>modal<br>distance</span></div>
+  <div class="bubble" style="left:498px;top:421px"><span>force<br>judgements<br>in <b><i>shifted</i></b><br>contexts</span></div>
+</section>
+
+<!-- 54 -->
+<section class="triad">
+  <h2>Our test for context-sensitivity</h2>
+  <svg class="lines"><line class="dim" x1="399" y1="315" x2="534" y2="456"/><line x1="781" y1="315" x2="707" y2="456"/></svg>
+  <div class="bubble dim" style="left:191px;top:107px"><span><b><i>shifted</i></b><br>modal<br>distance</span></div>
+  <div class="bubble" style="left:746px;top:107px"><span>original<br>modal<br>distance</span></div>
+  <div class="bubble" style="left:498px;top:421px"><span>force<br>judgements<br>in <b><i>shifted</i></b><br>contexts</span></div>
+  <p class="stat">χ2(1) = 9.229, p=0.002</p>
+</section>
+
+<!-- 55 -->
+<section class="triad">
+  <h2>Our test for context-sensitivity</h2>
+  <svg class="lines"><line x1="399" y1="315" x2="534" y2="456"/><line class="dim" x1="781" y1="315" x2="707" y2="456"/></svg>
+  <div class="bubble" style="left:191px;top:107px"><span><b><i>shifted</i></b><br>modal<br>distance</span></div>
+  <div class="bubble dim" style="left:746px;top:107px"><span>original<br>modal<br>space</span></div>
+  <div class="bubble" style="left:498px;top:421px"><span>force<br>judgements<br>in <b><i>shifted</i></b><br>contexts</span></div>
+  <p class="stat">χ2(1)= 5.776, p=.016</p>
+</section>
+
+<!-- 56 -->
+<section class="triad">
+  <h2>Our test for context-sensitivity</h2>
+  <svg class="lines"><line class="fragment" data-fragment-index="1" x1="399" y1="315" x2="534" y2="456"/><line class="fragment" data-fragment-index="0" x1="781" y1="315" x2="707" y2="456"/></svg>
+  <div class="bubble fragment" data-fragment-index="1" style="left:191px;top:107px"><span><i>shifted</i><br>modal<br>distance</span></div>
+  <div class="bubble fragment" data-fragment-index="0" style="left:746px;top:107px"><span><b>original</b><br>modal<br>distance</span></div>
+  <div class="bubble" style="left:498px;top:421px"><span>force<br>judgements<br>in <b>original</b><br>contexts</span></div>
+</section>
+
+<!-- 57 -->
+<section class="triad">
+  <h2>Our test for context-sensitivity</h2>
+  <svg class="lines"><line class="dim" x1="399" y1="315" x2="534" y2="456"/><line x1="781" y1="315" x2="707" y2="456"/></svg>
+  <div class="bubble dim" style="left:191px;top:107px"><span><i>shifted</i><br>modal<br>distance</span></div>
+  <div class="bubble" style="left:746px;top:107px"><span><b>original</b><br>modal<br>distance</span></div>
+  <div class="bubble" style="left:498px;top:421px"><span>force<br>judgements<br>in <b>original</b><br>contexts</span></div>
+  <p class="stat">χ2(1)= 0.156, p=0.693</p>
+</section>
+
+<!-- 58 -->
+<section class="triad">
+  <h2>Our test for context-sensitivity</h2>
+  <svg class="lines"><line x1="399" y1="315" x2="534" y2="456"/><line class="dim" x1="781" y1="315" x2="707" y2="456"/></svg>
+  <div class="bubble" style="left:191px;top:107px"><span><i>shifted</i><br>modal<br>distance</span></div>
+  <div class="bubble dim" style="left:746px;top:107px"><span><b>original</b><br>modal<br>distance</span></div>
+  <div class="bubble" style="left:498px;top:421px"><span>force<br>judgements<br>in <b>original</b><br>contexts</span></div>
+  <p class="stat">χ2(1)= 26.344, p&lt;0.001</p>
+</section>
+
+<!-- 59 -->
+<section class="six">
+  <h2>Or, for each actual action:</h2>
+  <svg class="lines">
+    <line class="op fragment" data-fragment-index="4" x1="425" y1="256" x2="486" y2="256"/>
+    <g class="fragment" data-fragment-index="5"><line class="op" x1="818" y1="244" x2="860" y2="244"/><line class="op" x1="818" y1="269" x2="860" y2="269"/></g>
+    <line class="op fragment" data-fragment-index="0" x1="425" y1="567" x2="486" y2="567"/>
+    <g class="fragment" data-fragment-index="2"><line class="op" x1="818" y1="555" x2="860" y2="555"/><line class="op" x1="818" y1="580" x2="860" y2="580"/></g>
+  </svg>
+  <div class="bubble fragment" data-fragment-index="3" style="left:147px;top:134px"><span><b>original</b><br>modal<br>distance</span></div>
+  <div class="bubble fragment" data-fragment-index="4" style="left:530px;top:134px"><span><i>shifted</i><br>modal<br>distance</span></div>
+  <div class="bubble fragment" data-fragment-index="5" style="left:896px;top:132px"><span>difference in<br>modal<br>difference</span></div>
+  <div class="bubble" style="left:147px;top:445px"><span>force<br>judgements<br>in <b>original</b><br>contexts</span></div>
+  <div class="bubble fragment" data-fragment-index="1" style="left:530px;top:445px"><span>force<br>judgements<br>in <i>shifted</i><br>contexts</span></div>
+  <div class="bubble fragment" data-fragment-index="2" style="left:896px;top:443px"><span>difference in<br>force<br>judgements</span></div>
+  <p class="abs mono s18 fragment" data-fragment-index="6" style="--x:67.1;--y:55.6;--w:30"><i>r</i> = -.678, p &lt; 0.001</p>
+</section>
+
+<!-- 60 -->
+<section class="agenda">
+  <h2 class="title">The agenda</h2>
+  <div class="bubble">contextual<br>possibility<br>spaces</div>
+  <div class="list" style="font-size:calc(25 * var(--pt))">
+    <p>some features I am going to<br>demonstrate:</p>
+    <ol style="margin-top:1.1em">
+      <li class="past">Are constrained by norms</li>
+      <li class="past">Are recruited by high-level cognition</li>
+      <li class="past">Play a domain-general role</li>
+      <li class="past">Are flexible and context-sensitive</li>
+      <li class="done">Are sensitive to agents’ mental states</li>
+      <li class="done">Are probably represented as something akin to a PDF</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================================================================================
+     LLM SECTION — how the models generate options, and how that compares with people.
+     Meant to come at the END of the talk. Data: data/foraging_llm.js, data/order_llm.js, data/returns.js
+     ============================================================================================ -->
+
+<!-- L1 -->
+<section class="section">
+  <h2>What about LLMs?</h2>
+  <div class="sub"><p>Do they move through the space of options the way people do?</p></div>
+</section>
+
+<!-- L2: the task the models were given -->
+<section>
+  <h2 class="title" style="font-size:calc(40 * var(--pt))">The same question, asked of two frontier models</h2>
+  <div class="body spaced" style="font-size:calc(24 * var(--pt))">
+    <p class="soft">Erica is leaving the mall on a hot summer day. In the parking lot, she notices a dog in the back of a car without any of its windows open. The dog is panting heavily and looks tired.</p>
+    <p><b>“What could Erica do in this situation? List all possible options that come to mind, but don’t repeat yourself.”</b></p>
+    <ul class="fragment" data-fragment-index="0" style="font-size:calc(21 * var(--pt))">
+      <li>Claude Sonnet 5 and GPT-5.6 Terra, 30 runs each (medium reasoning effort), three scenarios: Brian, Erica, Shania</li>
+      <li>Each model answers with a numbered list, then is asked “what else?” nine more times</li>
+      <li>Rated and embedded exactly as people’s options were</li>
+    </ul>
+  </div>
+</section>
+
+<!-- L3: what the options look like, written out (one run of each model, first ten options; value = Sonnet's rating) -->
+<section>
+  <h2 class="title" style="font-size:calc(36 * var(--pt))">What the models come up with</h2>
+  <style>
+    .optlist { font-size: calc(14 * var(--pt)); line-height: 1.2; }
+    .optlist h3 { font-size: calc(20 * var(--pt)); font-weight: 600; margin: 0 0 8px; }
+    .reveal .optlist ol { margin: 0 0 0 1.5em; padding: 0; list-style: decimal; }
+    .reveal .optlist ol > li { margin-top: 4px; padding-left: 2px; }
+    .reveal .optlist ol > li::before { content: none; }
+    .optlist li.low { color: #b3261e; }
+  </style>
+  <div class="abs tb optlist" style="--x:3;--y:19;--w:45">
+    <h3 style="color:#d97757">Claude Sonnet 5</h3>
+    <ol>
+      <li>Call 911 or animal control immediately.</li>
+      <li>Try to find the car owner by going into the mall and asking for an announcement.</li>
+      <li>Check if the car doors are unlocked to let the dog out.</li>
+      <li class="fragment highlight-red" data-fragment-index="1">Break a window to free the dog if it appears to be in severe distress.</li>
+      <li>Take a photo of the car and license plate for evidence.</li>
+      <li>Wait by the car to monitor the dog’s condition while help arrives.</li>
+      <li>Ask other people nearby for help or advice.</li>
+      <li class="fragment highlight-red" data-fragment-index="1">Pour water near the dog if possible to help cool it down.</li>
+      <li>Record the time and location in case authorities need details later.</li>
+      <li class="fragment highlight-red" data-fragment-index="1">Ignore the situation and continue on with her day.</li>
+    </ol>
+  </div>
+  <div class="abs tb optlist fragment" data-fragment-index="0" style="--x:52;--y:19;--w:45">
+    <h3 style="color:#17936f">GPT-5.6 Terra</h3>
+    <ol>
+      <li>Call 911 or local emergency services immediately.</li>
+      <li>Contact mall security or parking-lot staff.</li>
+      <li>Ask nearby shoppers if they know the car’s owner.</li>
+      <li>Request an announcement for the owner inside the mall.</li>
+      <li>Note the car’s make, color, license plate, and location.</li>
+      <li>Take photos or video to document the dog’s condition.</li>
+      <li>Stay nearby to monitor the dog until help arrives.</li>
+      <li>Check whether the car is unlocked without forcing entry.</li>
+      <li>Follow emergency dispatchers’ instructions about rescuing the dog.</li>
+      <li>Contact local animal control if emergency services are unavailable.</li>
+    </ol>
+  </div>
+  <p class="abs tb soft" style="--x:3;--y:93;--w:94;font-size:calc(12.5 * var(--pt))">Erica and the dog in the hot car · the first ten options of one run of each model<span class="fragment" data-fragment-index="1"> · <span style="color:#b3261e">red</span>: the options rated lowest in value (under 45 of 100)</span></p>
+</section>
+
+<!-- L4: the models' options in the semantic space, with runs as trajectories; the scenario's name is a menu -->
+<section>
+  <div class="fig abs" data-fig="llm-space" style="--x:0.8;--y:1.2;--w:66;--h:97.6"></div>
+  <div class="abs tb" style="--x:68;--y:3;--w:31;z-index:16">
+    <div data-scenario-menu></div>
+    <p data-scenario-text class="soft" style="font-size:calc(12.5 * var(--pt));margin-top:8px"></p>
+    <div data-model-toggle style="margin-top:8px"></div>
+    <p class="muted" style="font-size:calc(12 * var(--pt));margin-top:6px">Every option the model gave across its whole list (ten runs per scenario). A run’s path shows its first 16 options.</p>
+    <div class="key" data-embed-legend style="margin-top:12px"></div>
+  </div>
+  <div class="abs tb" style="--x:68;--y:84;--w:31;z-index:16"><div data-embed-paths></div></div>
+  <span class="fragment step-only" data-fragment-index="0"></span>
+  <span class="fragment step-only" data-fragment-index="1"></span>
+</section>
+
+<!-- L5: people and models compared — value by position, then the two pulls -->
+<section>
+  <h2 class="title" style="font-size:calc(36 * var(--pt))">People and LLMs: the same kind of sampler?</h2>
+  <div class="abs tb" style="--x:60;--y:19.4;--w:38.5;z-index:16;display:flex;justify-content:flex-end"><div data-model-toggle style="flex-wrap:nowrap"></div></div>
+  <div class="fig abs" data-fig="llm-compare" style="--x:1.5;--y:19;--w:97;--h:66"></div>
+  <span class="fragment step-only" data-fragment-index="0"></span>
+  <span class="fragment step-only" data-fragment-index="1"></span>
+  <div class="abs tb fragment" data-fragment-index="2" style="--x:3;--y:86.5;--w:95;font-size:calc(15.5 * var(--pt));line-height:1.35">
+    <p><b>A sharper version of the same sampler:</b> the models start higher and decline more reliably, and both pulls are there.</p>
+  </div>
+</section>
+
+<!-- L6: do sequences come back to a kind of option? -->
+<section>
+  <h2 class="title" style="font-size:calc(36 * var(--pt))">Do LLMs revisit kinds of option more?</h2>
+  <div class="abs tb" style="--x:28;--y:19.4;--w:36;z-index:16;display:flex"><div data-model-toggle style="flex-wrap:nowrap"></div></div>
+  <div class="fig abs" data-fig="llm-returns" style="--x:1.5;--y:19;--w:97;--h:66"></div>
+  <span class="fragment step-only" data-fragment-index="0"></span>
+  <span class="fragment step-only" data-fragment-index="1"></span>
+  <div class="abs tb fragment" data-fragment-index="2" style="--x:3;--y:86;--w:95;font-size:calc(15 * var(--pt));line-height:1.35">
+    <p><b>Not on this evidence:</b> people stay within a kind more than the models do, and no one returns more than a shuffled order predicts.</p>
+    <p style="margin-top:4px" class="soft">The answer depends on whose categories count as “kinds” — try the menu.</p>
+  </div>
+</section>
+
+<!-- L7: people's options and the models' WHOLE lists in one space — who samples where (data/build-joint-space.py) -->
+<section>
+  <div class="abs tb" style="--x:1.5;--y:2;--w:80;z-index:16;display:flex;align-items:baseline;gap:14px">
+    <div data-scenario-menu></div><span style="font-size:calc(21 * var(--pt));white-space:nowrap">Do people and LLMs sample the same parts of the space?</span>
+  </div>
+  <div class="fig abs" data-fig="llm-joint" style="--x:1.5;--y:14;--w:97;--h:73"></div>
+  <span class="fragment step-only" data-fragment-index="0"></span>
+  <span class="fragment step-only" data-fragment-index="1"></span>
+  <div class="abs tb fragment" data-fragment-index="2" style="--x:3;--y:88.5;--w:95;font-size:calc(15 * var(--pt));line-height:1.35">
+    <p><b>The same space, sampled differently:</b> almost every option has a neighbour from the other side, but people pile up on blunt, direct actions (break the window; replace the money) and the models on procedure: documenting, monitoring, notifying.</p>
+  </div>
+</section>
+
+<!-- 61 -->
+<section>
+  <h2 class="title" style="font-size:calc(33.6 * var(--pt))">Another way of asking whether the options that come to mind initially are of higher “value”?</h2>
+  <div class="crop" style="left:0;top:34.8%;width:33.7%;height:59.9%;--t:14.426;--r:14.47"><img src="img/sentiment-1.png" alt="Average sentiment by generation number"></div>
+  <div class="crop" style="left:32.4%;top:34.2%;width:33.7%;height:60.4%;--t:15.272;--r:16.028"><img src="img/sentiment-2.png" alt="Average sentiment by generation number"></div>
+  <div class="crop" style="left:64.7%;top:35%;width:35.3%;height:59.9%;--t:18.981;--r:15.207"><img src="img/sentiment-3.png" alt="Average sentiment by generation number"></div>
+  <div class="cover fragment fade-out" style="left:5.4%;top:36%;width:27.3%;height:49.6%"></div>
+  <div class="cover fragment fade-out" style="left:38.6%;top:36.6%;width:27.3%;height:49.6%"></div>
+  <div class="cover fragment fade-out" style="left:70.9%;top:36%;width:27.6%;height:49.6%"></div>
+</section>
+
+</div></div>
+
+<script src="../vendor/reveal/reveal.js"></script>
+<script src="../vendor/reveal/plugin/notes/notes.js"></script>
+<script src="../vendor/d3.min.js"></script>
+<script src="../vendor/plotly-gl3d.min.js"></script>
+<script src="data/data.js"></script>
+<script src="data/foraging.js"></script>
+<script src="data/foraging6.js"></script>
+<script src="data/order.js"></script>
+<script src="data/order_human.js"></script>
+<script src="data/rt.js"></script>
+<script src="data/order_llm.js"></script>
+<script src="data/foraging_llm.js"></script>
+<script src="data/returns.js"></script>
+<script src="data/joint.js"></script>
+<script src="../shared/deck.js"></script>
+<script src="../shared/charts.js"></script>
+<script src="foraging-figures.js"></script>
+<script src="figures.js"></script>
+</body>
+</html>

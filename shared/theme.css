@@ -1,0 +1,253 @@
+/* PhilLab deck theme — the look of the lab's PowerPoint template, for reveal.js.
+ *
+ * Every slide is a fixed 1280 × 720 stage (16:9). PowerPoint points convert at
+ * 1pt = 1.333px on that stage, so `calc(28 * var(--pt))` is "28 pt in PowerPoint".
+ * Change a font, a colour or a spacing HERE and every talk follows.
+ */
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("../vendor/fonts/Montserrat-VariableFont_wght.ttf") format("truetype");
+  font-weight: 100 900; font-style: normal; font-display: block;
+}
+@font-face {
+  font-family: "Montserrat";
+  src: url("../vendor/fonts/Montserrat-Italic-VariableFont_wght.ttf") format("truetype");
+  font-weight: 100 900; font-style: italic; font-display: block;
+}
+
+:root {
+  --pt: 1.3333px;
+
+  /* type */
+  --font: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  --font-diagram: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-math: "Times New Roman", Times, serif;
+  --font-mono: "Courier New", Courier, monospace;
+  --title-size: calc(44 * var(--pt));
+  --big-title-size: calc(60 * var(--pt));
+  --body-size: calc(28 * var(--pt));
+  --body2-size: calc(24 * var(--pt));
+  --small-size: calc(18 * var(--pt));
+  --leading: 1.1;            /* PowerPoint's 90 % line spacing in Montserrat */
+
+  /* colour */
+  --ink: #000;
+  --paper: #fff;
+  --soft: #32363a;           /* the grey used for vignette / prompt text */
+  --muted: #8b8b8b;          /* section-header subtitles */
+  --faint: #c9c9c9;          /* dimmed diagram parts, struck agenda items */
+  --answer: #112eff;         /* participants' typed answers */
+  --accent: #c00000;         /* the red used to single something out */
+  --diagram-red: #b5271d;    /* two-stage model boxes and arrows */
+  --rule: #000;
+
+  /* chart palette (ggplot's defaults, which the original figures used) */
+  --chart-bar: #bdbdbd;
+  --chart-bar-light: #e3e3e3;
+  --chart-line: #000;
+  --chart-fit: #3366ff;
+  --chart-band: #cfcfcf;
+  --chart-frame: #b3b3b3;
+  --chart-text: #333;
+  --chart-low: #132b43;
+  --chart-high: #56b1f7;
+
+  /* the standard title + content frame, in % of the slide */
+  --margin-x: 6.9%;
+  --inset: 9.6px;            /* PowerPoint's 0.1in padding inside every text box */
+  --inset-r: 3px;            /* ...it is looser about the right edge when it wraps a line */
+}
+
+html, body { background: var(--paper); }
+
+.reveal {
+  font-family: var(--font);
+  font-size: var(--body-size);
+  font-weight: 400;
+  color: var(--ink);
+  line-height: var(--leading);
+}
+.reveal .slides { text-align: left; }
+.reveal .slides > section,
+.reveal .slides > section > section {
+  width: 1280px; height: 720px; padding: 0; box-sizing: border-box;
+  overflow: hidden; background: var(--paper);
+}
+.reveal h1, .reveal h2, .reveal h3 { font-weight: 400; margin: 0; line-height: var(--leading); letter-spacing: 0; }
+.reveal p { margin: 0; }
+.reveal b, .reveal strong { font-weight: 700; }
+.reveal i, .reveal em { font-style: italic; }
+.reveal sub { font-size: .62em; vertical-align: baseline; position: relative; top: .32em; line-height: 0; }
+
+/* builds: PowerPoint's "Appear" is immediate; a short fade reads the same and is kinder on a projector */
+.reveal .fragment { transition: opacity .18s ease, visibility .18s ease; }
+.reveal .fragment.fade-out { transition: opacity .25s ease, visibility .25s ease; }
+.reveal .fragment.step-only { display: none; }      /* a click that only advances a figure */
+
+/* ---------- placement helper: PowerPoint coordinates, in % of the slide ---------- */
+.abs {
+  position: absolute; box-sizing: border-box;
+  left: calc(var(--x) * 1%); top: calc(var(--y) * 1%);
+  width: calc(var(--w, auto) * 1%); height: calc(var(--h, auto) * 1%);
+}
+p.abs, ul.abs, ol.abs, div.abs.tb { padding: 0 var(--inset-r) 0 var(--inset); }
+p.abs.center { padding: 0 var(--inset); }
+.center { text-align: center; }
+.reveal .middle { display: flex; flex-direction: column; justify-content: center; }
+.reveal .bottom { display: flex; flex-direction: column; justify-content: flex-end; }
+.soft { color: var(--soft); }
+.muted { color: var(--muted); }
+.accent { color: var(--accent); }
+.mono { font-family: var(--font-mono); }
+.s14 { font-size: calc(14 * var(--pt)); } .s16 { font-size: calc(16 * var(--pt)); }
+.s18 { font-size: calc(18 * var(--pt)); } .s20 { font-size: calc(20 * var(--pt)); }
+.s22 { font-size: calc(22 * var(--pt)); } .s24 { font-size: calc(24 * var(--pt)); }
+.s28 { font-size: calc(28 * var(--pt)); } .s30 { font-size: calc(30 * var(--pt)); }
+.s32 { font-size: calc(32 * var(--pt)); } .s36 { font-size: calc(36 * var(--pt)); }
+.s50 { font-size: calc(50 * var(--pt)); } .s60 { font-size: calc(60 * var(--pt)); }
+
+/* ---------- layout: title + content ---------- */
+.reveal h2.title {
+  position: absolute; left: var(--margin-x); top: 5.3%; width: 86.2%; height: 19.3%;
+  display: flex; align-items: center; font-size: var(--title-size);
+  box-sizing: border-box; padding: 0 var(--inset-r) 0 var(--inset);
+}
+.body { position: absolute; left: var(--margin-x); top: 26.6%; width: 86.2%; height: 63.4%; box-sizing: border-box;
+        padding: 0 var(--inset-r) 0 var(--inset);
+        display: flex; flex-direction: column; justify-content: center; }   /* PowerPoint centres body text vertically */
+.body.top { justify-content: flex-start; }
+.body.left  { width: 39.8%; }
+.body.right { left: 53.3%; width: 39.8%; }
+.body > p + p, .body > p + ul, .body > ul + p, .body > ol + p { margin-top: calc(10 * var(--pt)); }
+.body.spaced > * + * { margin-top: 1.5em; }
+
+.reveal ul, .reveal ol { margin: 0; padding: 0; display: block; }
+.reveal ul { list-style: none; }
+.reveal ul > li { position: relative; padding-left: 24px; margin-top: calc(10 * var(--pt)); }
+.reveal ul > li:first-child { margin-top: 0; }
+.reveal ul > li::before { content: "•"; position: absolute; left: 0; font-family: Arial, sans-serif; }
+.reveal ul ul { margin-top: calc(5 * var(--pt)); margin-left: 48px; font-size: var(--body2-size); }
+.reveal ul ul > li { margin-top: calc(5 * var(--pt)); }
+.reveal ol { list-style: none; counter-reset: n; }
+.reveal ol > li { position: relative; padding-left: 1.5em; margin-top: calc(10 * var(--pt)); counter-increment: n; }
+.reveal ol > li:first-child { margin-top: 0; }
+.reveal ol > li::before { content: counter(n) "."; position: absolute; left: 0; }
+.reveal ul.plain > li { padding-left: 0; } .reveal ul.plain > li::before { content: none; }
+
+/* ---------- layout: title slide ---------- */
+.title-slide h1 {
+  position: absolute; left: 11.5%; top: 20.5%; width: 77%; height: 34.8%;
+  display: flex; align-items: flex-end; justify-content: center; text-align: center;
+  font-size: var(--big-title-size);
+}
+.title-slide .byline {
+  position: absolute; left: 12.5%; top: 57.5%; width: 75%; text-align: center;
+  font-size: calc(24 * var(--pt));
+}
+
+/* ---------- layout: section header (a big statement, lower left) ---------- */
+.section h2 {
+  position: absolute; left: 6.8%; top: 24.9%; width: 86.2%; height: 41.6%;
+  display: flex; align-items: flex-end; font-size: var(--big-title-size);
+  box-sizing: border-box; padding: 0 var(--inset);
+}
+.section h2.center { justify-content: center; text-align: center; }
+.section .sub { position: absolute; left: 6.8%; top: 66.9%; width: 86.2%; height: 21.9%; box-sizing: border-box; padding: 0 var(--inset);
+                 display: flex; flex-direction: column; justify-content: center; font-size: calc(24 * var(--pt)); color: var(--muted); }
+.section h2.vmiddle { align-items: center; }
+.section .sub p + p { margin-top: calc(10 * var(--pt)); }
+
+/* ---------- full-bleed photograph with a caption ---------- */
+.photo > img.bleed { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo .caption { position: absolute; color: #fff; font-weight: 700; font-size: var(--title-size); }
+
+/* ---------- the agenda slide: a bubble and a numbered list ---------- */
+.bubble {
+  position: absolute; border: 1px solid var(--rule); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font-size: calc(18 * var(--pt)); line-height: 1.2; box-sizing: border-box;
+}
+.agenda .bubble { left: 6.9%; top: 36.4%; width: 325px; height: 316px; }
+.agenda .list { position: absolute; left: 39.3%; top: 26.6%; width: 55.3%; height: 63.4%; box-sizing: border-box; padding: 0 var(--inset-r) 0 var(--inset);
+                 display: flex; flex-direction: column; justify-content: center; }
+.agenda .list.short { padding-bottom: 38px; }      /* the template leaves an empty line under a short list */
+.agenda .done { text-decoration: line-through; }
+.agenda .past { color: var(--muted); }
+
+/* ---------- the free-response prompt (participants typing possibilities) ---------- */
+.prompt { font-size: calc(18 * var(--pt)); color: var(--soft); line-height: 1.15; }
+.answers { position: absolute; left: 53.3%; top: 40.2%; width: 37.6%; }
+.answers > div {
+  height: 45px; margin-bottom: 24.2px; border: 1px solid var(--rule); box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  font-size: calc(18 * var(--pt)); color: var(--answer);
+}
+/* text that is typed in on a click: the box is always there, its words arrive */
+.answers > div > .fragment { transition: opacity .18s ease; }
+
+.boxed { border: 1px solid var(--rule); padding: 4px 6px; background: var(--paper); }
+
+/* ---------- figures ---------- */
+.fig { position: absolute; }
+.fig > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fig text { font-family: var(--font); fill: var(--chart-text); }
+img.fit { position: absolute; object-fit: contain; }
+/* a cropped picture: --l --r --t --b are the percentages trimmed from each side (PowerPoint's crop) */
+.crop { position: absolute; overflow: hidden; }
+.crop > img {
+  position: absolute; max-width: none; max-height: none;
+  width:  calc(100% / (1 - (var(--l, 0) + var(--r, 0)) / 100));
+  height: calc(100% / (1 - (var(--t, 0) + var(--b, 0)) / 100));
+  left: calc(-1% * var(--l, 0) / (1 - (var(--l, 0) + var(--r, 0)) / 100));
+  top:  calc(-1% * var(--t, 0) / (1 - (var(--t, 0) + var(--b, 0)) / 100));
+}
+.cover { position: absolute; background: var(--paper); }
+
+.fig-tip {
+  position: absolute; z-index: 20; pointer-events: none; max-width: 380px;
+  background: rgba(255,255,255,.97); border: 1px solid #999; border-radius: 3px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.18);
+  padding: 8px 10px; font-size: 15px; line-height: 1.25; color: #111; opacity: 0; transition: opacity .1s;
+}
+.fig-tip.on { opacity: 1; }
+.fig-tip b { font-weight: 600; }
+.fig-tip .k { color: #666; }
+.fig-tip ul { margin: 4px 0 0; } .fig-tip ul > li { margin: 2px 0 0; padding-left: 12px; font-size: 14px; }
+
+/* controls that live on a slide: quiet until you reach for them */
+.fig-ctl {
+  position: absolute; z-index: 15; display: flex; gap: 8px; align-items: center;
+  font-size: 14px; color: #666; opacity: .35; transition: opacity .15s;
+}
+.fig-ctl:hover, .fig-ctl:focus-within { opacity: 1; }
+.fig-ctl select, .fig-ctl input, .fig-ctl button {
+  font: inherit; color: #222; background: #fff; border: 1px solid #bbb; border-radius: 3px; padding: 2px 6px;
+}
+.fig-ctl button.on { background: #222; color: #fff; border-color: #222; }
+.fig-ctl input[type=range] { padding: 0; width: 110px; }
+.fig-ctl select.label { appearance: none; -webkit-appearance: none; border: none; background: transparent; padding: 0;
+  font-family: var(--font); font-size: calc(18 * var(--pt)); color: var(--ink); text-align: right; cursor: pointer; }
+.fig-ctl select.label:hover { text-decoration: underline dotted; }
+/* controls laid out in the slide's own flow (a scenario menu as a heading, a row of switches) */
+.fig-ctl.inline { position: static; opacity: 1; color: var(--ink); gap: 6px; }
+.fig-ctl.inline select.label.big { font-size: calc(32 * var(--pt)); text-align: left; field-sizing: content; }
+.fig-ctl.inline > span { white-space: nowrap; }
+.fig-ctl.inline .caret { color: var(--muted); font-size: calc(20 * var(--pt)); }
+.fig-ctl.chips { font-size: calc(15 * var(--pt)); color: var(--soft); gap: 8px; flex-wrap: wrap; }
+.fig-ctl.chips button { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border-radius: 14px; padding: 3px 11px 3px 8px; }
+.fig-ctl.chips button i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.fig-ctl.chips button.off { opacity: .35; }
+/* a list of named colours beside a figure */
+.key { font-size: calc(13 * var(--pt)); line-height: 1.15; transition: opacity .3s; }
+.reveal .key ul > li { margin-top: 6px; padding-left: 21px; position: relative; cursor: default; transition: opacity .15s;
+                       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reveal .key ul > li::before { content: none; }
+.key ul > li i { position: absolute; left: 0; top: .18em; width: 13px; height: 13px; border-radius: 50%; }
+
+/* ---------- print / PDF ---------- */
+html.print-pdf .reveal .cover.fragment { display: none; }   /* a PDF page is the slide fully built: covers are off */
+html.print-pdf .fig-ctl, html.print-pdf .fig-tip { display: none !important; }
+@media print {
+  .fig-ctl, .fig-tip { display: none !important; }
+}
