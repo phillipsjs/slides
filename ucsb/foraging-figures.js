@@ -25,7 +25,7 @@
   Deck.figure('forage-lags', { type: 'lagmodel', states: [{}, { alone: true }, { joint: true }] });
   // the same distances against what the structured-search model predicts (data/search_sim.js)
   Deck.figure('forage-distances-search', { type: 'steps6', value: 'd', shuffled: false, walkers: true, title: 'Which account takes steps like people’s?',
-    states: [{ show: 6, overlays: [] }, { overlays: ['brownian'] }, { overlays: ['brownian', 'levy'] }, { overlays: ['brownian', 'levy', 'search'] }] });
+    states: [{ show: 6, overlays: [] }, { overlays: ['brownian'] }, { overlays: ['levy'] }, { overlays: ['search'] }] });   // one account at a time
   // ---- the LLM section
   Deck.figure('llm-space', { type: 'embed3d', source: 'FORAGING_LLM', scenario: 11, legend: 10, pathSteps: 16, dot: 3.8,   // whole lists as dots; a run's first 16 steps as its path
     states: [{ points: true, rotate: true }, { clusters: true }, { paths: [0] }] });

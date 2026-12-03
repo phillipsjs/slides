@@ -138,8 +138,13 @@ window.Deck = (function () {
     deck.on('fragmenthidden', all); deck.on('slidechanged', all); all();
   }
   function stopKeys(el) {
-    ['keydown', 'keyup', 'keypress'].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
+    // …except a clicker's keys (Page Down / Page Up), which always turn the page: a menu left focused must not swallow them
+    const clicker = e => e.key === 'PageDown' || e.key === 'PageUp';
+    ['keydown', 'keyup', 'keypress'].forEach(t => el.addEventListener(t, e => {
+      if (clicker(e)) { if (t === 'keydown') { e.preventDefault(); if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur(); } return; }
+      e.stopPropagation(); }));
     el.addEventListener('change', e => { if (e.target.tagName === 'SELECT') e.target.blur(); });
+    el.addEventListener('mouseleave', () => { const a = document.activeElement; if (a && a.tagName === 'SELECT' && el.contains(a)) a.blur(); });   // a menu opened and closed unchanged
   }
 
   return { chart, figure, init, sectionOf, stopKeys, sync: syncSection };
