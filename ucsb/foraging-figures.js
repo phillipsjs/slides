@@ -16,7 +16,7 @@
     states: [{ show: 1 }, { show: 2 }, { show: 3 }, { show: 6 }, { baseline: true }] });
   // the two kinds of forager, walking through Heinz's options; then how long their steps are
   Deck.figure('forage-walks', { type: 'walks', scenario: HEINZ, kinds: ['brownian', 'levy', 'search'], steps: 600, seed: 55446,
-    states: [{ show: [] }, { show: ['levy'] }, { show: ['brownian', 'levy'] }, { show: ['brownian', 'levy', 'search'] }] });
+    states: [{ show: ['levy'] }, { show: ['brownian', 'levy'] }, { show: ['brownian', 'levy', 'search'] }] });
   Deck.figure('forage-steplen', { type: 'steplen', kinds: ['brownian', 'levy'],
     states: [{ show: ['levy'] }, { show: ['brownian', 'levy'] }, { tail: true }] });
   // what predicts the next option: value by order, then the choice model's two odds
