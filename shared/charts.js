@@ -1020,8 +1020,9 @@
       raf = requestAnimationFrame(turn);
     }
     const start = () => { if (on && !raf && !held) raf = requestAnimationFrame(turn); };
-    host.addEventListener('mousedown', () => { held = true; });
-    window.addEventListener('mouseup', () => { if (held) { held = false; setTimeout(start, 1200); } });
+    const release = () => { if (held) { held = false; setTimeout(start, 1200); } };
+    host.addEventListener('mousedown', () => { held = true; }); host.addEventListener('touchstart', () => { held = true; }, { passive: true });
+    window.addEventListener('mouseup', release); window.addEventListener('touchend', release); window.addEventListener('touchcancel', release);
     return { set(v) { on = !!v; start(); }, toggle() { on = !on; start(); return on; }, get on() { return on; }, start };
   }
 
@@ -1124,11 +1125,12 @@
       raf = requestAnimationFrame(turn);
     }
     const startTurn = () => { if (spin && !raf && !held) { lastT = null; raf = requestAnimationFrame(turn); } };
-    host.addEventListener('mousedown', () => { held = true; });
-    window.addEventListener('mouseup', () => { if (!held) return; held = false;
+    const release = () => { if (!held) return; held = false;
       const e = host._fullLayout && host._fullLayout.scene && host._fullLayout.scene.camera.eye;
       if (e) { th = Math.atan2(e.y, e.x); rad = Math.hypot(e.x, e.y); ez = e.z; layout.scene.camera.eye = { x: e.x, y: e.y, z: e.z }; }
-      setTimeout(startTurn, 1200); });
+      setTimeout(startTurn, 1200); };
+    host.addEventListener('mousedown', () => { held = true; }); host.addEventListener('touchstart', () => { held = true; }, { passive: true });
+    window.addEventListener('mouseup', release); window.addEventListener('touchend', release); window.addEventListener('touchcancel', release);
     let chips, legend, spinBtn, listBtn;
     function paintFurniture() {
       if (chips) chips.classed('off', k => !on.has(k));
@@ -1366,6 +1368,69 @@
     kA.append('circle').attr('r', 8).attr('fill', '#fff').attr('stroke', GREY).attr('stroke-width', 3); kA.append('text').attr('x', 18).attr('y', 6).attr('font-size', 18).text('on its own');
     kJ.append('circle').attr('r', 8).attr('fill', ORANGE).attr('stroke', ORANGE).attr('stroke-width', 3); kJ.append('text').attr('x', 18).attr('y', 6).attr('font-size', 18).text('once the last option is accounted for');
     return { update(s, info) { const t = info.first ? 0 : T; show(gA, !!s.alone, t); show(kA, !!s.alone, t); show(gJ, !!s.joint, t); show(kJ, !!s.joint, t); } };
+  });
+
+  /* =====================================================================================
+   * accounts — Brownian walk, Lévy flight and structured search on the SAME footing
+   * (window.ACCOUNTS, data/ratings/compare_accounts.py): each is a rule for which of the
+   * person's own remaining options comes next, fitted on the same steps.
+   * Left: people's step lengths (bars) and what each fitted rule predicts (lines).
+   * Right: how well each rule predicts the next option (held-out log-likelihood over chance).
+   * state: brownian, levy (left lines), next (right panel: the walks and value alone), plus (walk + value)
+   * ===================================================================================== */
+  Deck.chart('accounts', (el, o, api) => {
+    const A = window.ACCOUNTS, { svg, W, H } = makeSvg(el);
+    if (!A) { svg.append('text').attr('x', 20).attr('y', 30).text('accounts.js not loaded'); return { update() {} }; }
+    const M = A.models, COL = { chance: '#8a8a8a', 'value only': '#4a66c9', brownian: '#8a3fb5', levy: '#d97a00', 'brownian + value': '#0b8a5f', 'levy + value': '#0b8a5f' };
+    const m = { t: 112, b: 88 }, ph = H - m.t - m.b, lx0 = 74, lw = W * 0.37, rx0 = W * 0.655, rw = W - rx0 - 150;
+    svg.append('text').attr('x', lx0 - 44).attr('y', 32).attr('font-size', 30).attr('font-weight', 700).text(o.title || 'Which account moves through the options like people do?');
+    // ---- left: step lengths
+    const gl = svg.append('g').attr('transform', `translate(${lx0},${m.t})`), BW = A.bin, nb = A.peopleHist.length;
+    const x = d3.scaleLinear([0, nb * BW], [0, lw]), ymax = Math.ceil(d3.max(A.peopleHist.concat(M.brownian.hist, M.levy.hist, M.chance.hist)) / 5) * 5, y = d3.scaleLinear([0, ymax], [ph, 0]);
+    gl.append('text').attr('x', 0).attr('y', -22).attr('font-size', 22).attr('font-weight', 600).text('How long are the steps?');
+    gl.append('g').attr('transform', `translate(0,${ph})`).call(d3.axisBottom(x).ticks(6).tickSize(4)).call(axisText, 16);
+    gl.append('g').call(d3.axisLeft(y).ticks(4).tickFormat(v => v + '%').tickSize(4)).call(axisText, 16);
+    gl.append('text').attr('x', lw / 2).attr('y', ph + 46).attr('text-anchor', 'middle').attr('font-size', 18).text('Cosine distance between one option and the next');
+    gl.selectAll('rect.pp').data(A.peopleHist).join('rect').attr('class', 'pp').attr('x', (d, i) => x(i * BW) + 1).attr('width', x(BW) - 2).attr('y', d => y(d)).attr('height', d => ph - y(d)).attr('fill', '#c9ccd3')
+      .on('mousemove', (e, d) => api.tip.show(e, `<b>People</b><br>${d.toFixed(1)}% <span class="k">of ${A.steps.toLocaleString()} steps</span>`)).on('mouseleave', api.tip.hide);
+    const line = d3.line().x((d, i) => x((i + 0.5) * BW)).y(d => y(d)).curve(d3.curveMonotoneX), L = {};
+    const KEY = [['people', 'People', '#9a9ea8'], ['chance', 'Random order', COL.chance], ['brownian', 'Brownian walk', COL.brownian], ['levy', 'Lévy flight', COL.levy]];
+    KEY.forEach(([k, name, col], i) => {
+      const g = L[k] = gl.append('g').style('opacity', k === 'people' || k === 'chance' ? 1 : 0);
+      if (k !== 'people') g.append('path').attr('d', line(M[k].hist)).attr('fill', 'none').attr('stroke', col).attr('stroke-width', k === 'chance' ? 2.5 : 3.5).attr('stroke-dasharray', k === 'chance' ? '6 5' : null);
+      const ky = 10 + 30 * i;
+      if (k === 'people') g.append('rect').attr('x', 6).attr('y', ky - 8).attr('width', 26).attr('height', 14).attr('fill', '#c9ccd3');
+      else g.append('line').attr('x1', 6).attr('x2', 32).attr('y1', ky).attr('y2', ky).attr('stroke', col).attr('stroke-width', k === 'chance' ? 2.5 : 3.5).attr('stroke-dasharray', k === 'chance' ? '6 5' : null);
+      const lab = g.append('text').attr('x', 40).attr('y', ky + 6).attr('font-size', 17).attr('font-weight', 600).style('fill', k === 'people' ? css('--chart-text') : col).text(name);
+      if (k !== 'people') lab.append('tspan').attr('dx', 10).attr('font-size', 15).attr('font-weight', 400).style('fill', css('--muted')).text(`off by ${M[k].misfit.toFixed(1)}%`);
+    });
+    // ---- right: which option comes next
+    const gr = svg.append('g').attr('transform', `translate(${rx0},${m.t})`).style('opacity', 0);
+    const ROWS = [['value only', 'Value alone'], ['brownian', 'Brownian walk'], ['levy', 'Lévy flight'], ['brownian + value', 'Brownian walk + value', '= structured search'], ['levy + value', 'Lévy flight + value']];
+    const yb = d3.scaleBand(ROWS.map(r => r[0]), [0, ph]).paddingInner(0.34).paddingOuter(0.2), xg = d3.scaleLinear([0, 230], [0, rw]), bh = yb.bandwidth();
+    gr.append('text').attr('x', -rx0 + lx0 + lw + 64).attr('y', -22).attr('font-size', 22).attr('font-weight', 600).text('Which option comes next?');
+    gr.append('g').attr('transform', `translate(0,${ph})`).call(d3.axisBottom(xg).tickValues([0, 50, 100, 150, 200]).tickFormat(v => v ? '+' + v : 'chance').tickSize(4)).call(axisText, 16);
+    gr.append('line').attr('y1', 0).attr('y2', ph).attr('stroke', css('--chart-frame'));
+    gr.append('text').attr('x', rw / 2).attr('y', ph + 46).attr('text-anchor', 'middle').attr('font-size', 18).text('Better prediction → (held-out log-likelihood over chance)');
+    const R = {};
+    ROWS.forEach(([k, name, sub]) => {
+      const g = R[k] = gr.append('g').attr('transform', `translate(0,${yb(k)})`).style('opacity', 0), d = M[k], c = d.cvGain, col = COL[k];
+      g.append('text').attr('x', -12).attr('y', bh / 2 + (sub ? -3 : 6)).attr('text-anchor', 'end').attr('font-size', 18).attr('font-weight', 600).text(name);
+      if (sub) g.append('text').attr('x', -12).attr('y', bh / 2 + 17).attr('text-anchor', 'end').attr('font-size', 15.5).attr('font-weight', 600).style('fill', col).text(sub);
+      g.append('rect').attr('width', xg(c[0])).attr('height', bh).attr('fill', col).attr('opacity', k === 'levy + value' ? 0.6 : 0.9);
+      g.append('line').attr('x1', xg(c[1])).attr('x2', xg(c[2])).attr('y1', bh / 2).attr('y2', bh / 2).attr('stroke', '#222').attr('stroke-width', 2);
+      g.append('text').attr('x', xg(c[2]) + 10).attr('y', bh / 2 - 2).attr('font-size', 19).attr('font-weight', 700).style('fill', col).text('+' + Math.round(c[0]));
+      g.append('text').attr('x', xg(c[2]) + 10).attr('y', bh / 2 + 16).attr('font-size', 13.5).style('fill', css('--muted')).text(`right ${Math.round(100 * d.top)}% of the time`);
+      g.append('rect').attr('x', -200).attr('width', rw + 340).attr('height', bh).attr('fill', 'transparent')
+        .on('mousemove', e => api.tip.show(e, `<b>${name}</b><br><span class="k">held-out log-likelihood over chance</span> +${c[0].toFixed(1)} <span class="k">[${c[1].toFixed(0)}, ${c[2].toFixed(0)}]</span><br><span class="k">top candidate is the next option</span> ${(100 * d.top).toFixed(1)}% <span class="k">(chance ${(100 * M.chance.top).toFixed(1)}%)</span><br><span class="k">step lengths off by</span> ${d.misfit.toFixed(1)}%`)).on('mouseleave', api.tip.hide);
+    });
+    svg.append('text').attr('x', W - 8).attr('y', H - 6).attr('text-anchor', 'end').attr('font-size', 13.5).style('fill', css('--muted'))
+      .text(`Each account picks among the person’s own remaining options · ${A.steps.toLocaleString()} steps, ${A.participants} participants · fitted on five scenarios, scored on the sixth · 95% CI over participants`);
+    return { update(s, info) {
+      const t = info.first ? 0 : T;
+      show(L.brownian, !!s.brownian, t); show(L.levy, !!s.levy, t); show(gr, !!s.next, t);
+      ['value only', 'brownian', 'levy'].forEach(k => show(R[k], !!s.next, t)); ['brownian + value', 'levy + value'].forEach(k => show(R[k], !!s.plus, t));
+    } };
   });
 
   Deck.chart('ordermodel', (el, o, api) => {

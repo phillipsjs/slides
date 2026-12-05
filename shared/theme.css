@@ -266,3 +266,51 @@ html.print-pdf .fig-ctl, html.print-pdf .fig-tip { display: none !important; }
 .after-typed { visibility: hidden; }
 .after-typed.on { visibility: visible; }
 .reveal .fragment.typed { transition: none; }
+
+/* ---------- the QR code on a slide with a figure (deck.js graphLinks) ---------- */
+.graph-qr { position: absolute; right: 0.9%; bottom: 1.3%; width: 62px; z-index: 18; cursor: pointer; text-align: center;
+  font-size: 9.5px; line-height: 1.15; color: #777; opacity: .85; }
+.graph-qr svg { display: block; width: 100%; height: auto; }
+.graph-qr .large { display: none; }
+.graph-qr.big { left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important; transform: translate(-50%, -50%);
+  width: 470px; z-index: 60; opacity: 1; background: #fff; padding: 22px 26px 18px; border-radius: 10px;
+  box-shadow: 0 6px 40px rgba(0,0,0,.35); font-size: 20px; line-height: 1.3; color: #222; }
+.graph-qr.big .small { display: none; }
+.graph-qr.big .large { display: block; margin-top: 10px; }
+.graph-qr.big a { color: #1f5fbf; font-size: 15px; word-break: break-all; }
+
+/* ---------- a graph on its own page (index.html?g=<figure id>; deck.js graphPage) ---------- */
+html.graph-page, html.graph-page body { height: auto; overflow: auto; background: #fff; }
+html.graph-page body { margin: 0; font-family: var(--font); color: var(--ink); -webkit-text-size-adjust: 100%; }
+.gp { position: relative; max-width: 1280px; margin: 0 auto; padding: 12px 14px 40px; box-sizing: border-box; font-size: 16px; line-height: 1.4; }
+.gp a { color: #1f5fbf; text-decoration: none; }
+.gp h1 { font-size: 22px; line-height: 1.2; font-weight: 600; margin: 4px 0 10px; }
+.gp-talk { font-size: 13px; color: var(--muted); margin: 0; }
+.gp-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 0 0 6px; }
+.gp-ctl:empty { display: none; }
+.gp-text { font-size: 14.5px; line-height: 1.35; color: var(--soft); margin: 0 0 8px; }
+.gp-stage { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; margin: 6px 0 10px; }
+.gp-box { position: relative; margin: 0 auto; }
+.gp-hint { font-size: 12.5px; color: var(--muted); margin: -4px 0 10px; text-align: center; }
+.gp-steps { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0 14px; font-size: 14px; color: var(--soft); }
+.gp-steps button { font: inherit; font-size: 22px; line-height: 1; width: 44px; height: 40px; border: 1px solid #bbb; border-radius: 8px; background: #fff; color: #222; }
+.gp-steps button:disabled { opacity: .3; }
+.gp-note { font-size: 15px; line-height: 1.4; margin: 10px 0 0; }
+.gp-nav { display: flex; justify-content: space-between; gap: 12px; margin: 28px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13.5px; }
+.gp-nav > * { flex: 1; } .gp-nav > :nth-child(2) { text-align: center; flex: 0 0 auto; } .gp-nav > :last-child { text-align: right; }
+.gp-list { margin: 10px 0 0; padding: 0; list-style: none; } .gp-list li { margin: 0; border-top: 1px solid var(--rule); } .gp-list a { display: block; padding: 12px 2px; }
+.gp .fig-tip { position: fixed; max-width: min(380px, 86vw); font-size: 14px; }
+.gp .fig-ctl { opacity: 1; }
+.gp .fig-ctl.inline select.label.big { font-size: 20px; max-width: 100%; }
+.gp .fig-ctl.chips { font-size: 15px; }
+.gp .fig-ctl.chips button { padding: 6px 13px 6px 10px; }
+.gp .key { font-size: 14px; margin-top: 12px; }
+.gp .key ul { margin: 0; padding: 0; list-style: none; }
+.gp .key ul > li { margin-top: 7px; padding-left: 21px; position: relative; }
+.gp [data-embed-paths] { margin: 0 0 8px; }
+html.print-pdf .graph-qr .small { display: none; }
+.gp > .path-list, .gp > .path-list.long { position: static; max-width: none; white-space: normal; pointer-events: auto; font-size: 14px; line-height: 1.35; margin: 0 0 10px; }
+.gp > .path-list:empty { display: none; }
+.gp .fig-ctl.gp-slider { position: static; justify-content: center; font-size: 15px; color: var(--ink); gap: 12px; margin: 0 0 12px; }
+.gp .fig-ctl.gp-slider input[type=range] { width: 170px; height: 30px; }
+.gp sub { vertical-align: sub; font-size: .72em; } .gp sup { vertical-align: super; font-size: .72em; } .gp i { font-style: italic; } .gp b { font-weight: 600; }
